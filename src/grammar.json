@@ -1416,17 +1416,8 @@
                   }
                 },
                 {
-                  "type": "FIELD",
-                  "name": "issue",
-                  "content": {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_invalid_invalid_encoding_issue"
-                    },
-                    "named": true,
-                    "value": "syntax_issue"
-                  }
+                  "type": "SYMBOL",
+                  "name": "_decode_boundary"
                 }
               ]
             }
@@ -3068,17 +3059,8 @@
                 }
               },
               {
-                "type": "FIELD",
-                "name": "issue",
-                "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_invalid_invalid_encoding_issue"
-                  },
-                  "named": true,
-                  "value": "syntax_issue"
-                }
+                "type": "SYMBOL",
+                "name": "_decode_boundary"
               }
             ]
           }
@@ -3390,17 +3372,8 @@
               }
             },
             {
-              "type": "FIELD",
-              "name": "issue",
-              "content": {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_invalid_invalid_encoding_issue"
-                },
-                "named": true,
-                "value": "syntax_issue"
-              }
+              "type": "SYMBOL",
+              "name": "_decode_boundary"
             }
           ]
         }

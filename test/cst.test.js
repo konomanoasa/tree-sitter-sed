@@ -253,14 +253,14 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
   }
 
   for (const [prefix, suffix, owner] of [
-    ["s", ";p", "substitute_command"],
-    ["y", ";p", "translate_command"],
-    ["\\", "p", "regex_address"],
+    ["s", ";p", "command"],
+    ["y", ";p", "command"],
+    ["\\", ";p", "command"],
     ["1", ";p", "command"],
     ["!", ";p", "command"],
     ["s/a/x/", "p", "substitution_flags"],
   ]) {
-    test(`${scope}: invalid UTF-8 at ${owner} syntax boundary`, () => {
+    test(`${scope}: invalid UTF-8 after ${JSON.stringify(prefix)} belongs to ${owner}`, () => {
       const before = Buffer.from(prefix);
       const source = Buffer.concat([before, invalidUtf8, Buffer.from(suffix)]);
       const result = parseSuccessfully(scope, source);

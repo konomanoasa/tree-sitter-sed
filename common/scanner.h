@@ -1228,8 +1228,8 @@ static inline enum TokenType zero_address(TSLexer *lexer, bool first) {
     advance_blanks(lexer);
     while (lexer->lookahead == '0') advance(lexer);
     if (digit(lexer->lookahead)) return NUMBER;
+    advance_blanks(lexer);
   }
-  advance_blanks(lexer);
   if (lexer->lookahead == ',') {
     advance(lexer);
     advance_blanks(lexer);
@@ -1238,22 +1238,17 @@ static inline enum TokenType zero_address(TSLexer *lexer, bool first) {
   if (!decoded(lexer->lookahead)) return NUMBER;
   return lexer->eof(lexer) ? PENDING_ZERO : INVALID_ZERO;
 }
+static inline bool recovery_end(TSLexer *lexer, const bool *valid) {
+  return line_end(lexer) ||
+    lexer->lookahead == ';' ||
+    (valid[BLOCK_CLOSE] && lexer->lookahead == '}');
+}
 static inline bool
 scan_command_recovery(TSLexer *lexer, Scanner *s, const bool *valid) {
   if (!decoded(lexer->lookahead)) return invalid_encoding(lexer, s, valid);
-  if (
-    line_end(lexer) ||
-    lexer->lookahead == ';' ||
-    (valid[BLOCK_CLOSE] && lexer->lookahead == '}')
-  )
-    return false;
+  if (recovery_end(lexer, valid)) return false;
   do advance(lexer);
-  while (
-    decoded(lexer->lookahead) &&
-    !line_end(lexer) &&
-    lexer->lookahead != ';' &&
-    !(valid[BLOCK_CLOSE] && lexer->lookahead == '}')
-  );
+  while (decoded(lexer->lookahead) && !recovery_end(lexer, valid));
   return emit(lexer, valid, UNEXPECTED_COMMAND_TEXT);
 }
 static inline bool address_gap(TSLexer *lexer, const bool *valid) {
@@ -1285,6 +1280,8 @@ static inline bool command_ending(TSLexer *lexer, const bool *valid) {
 static inline bool scan_layout(TSLexer *lexer, const bool *valid) {
   lexer->mark_end(lexer);
   while (layout_blank(lexer->lookahead, valid)) advance(lexer);
+  if (valid[DECODE_BOUNDARY] && !decoded(lexer->lookahead))
+    return marked(lexer, valid, DECODE_BOUNDARY);
   if (
     !blanks_precede_token(lexer, valid) &&
     valid[COMMAND_END] &&
@@ -1392,12 +1389,11 @@ static inline bool scan_normal(TSLexer *lexer, Scanner *s, const bool *valid) {
   s->mode = NORMAL;
   if (valid[UNEXPECTED_COMMAND_TEXT] && scan_command_recovery(lexer, s, valid))
     return true;
-  if (valid[DECODE_BOUNDARY] && !decoded(lexer->lookahead))
-    return emit(lexer, valid, DECODE_BOUNDARY);
   if (
-    !valid[PATTERN_START] &&
-    !valid[TRANSLATION_START] &&
-    layout_blank(lexer->lookahead, valid)
+    (valid[DECODE_BOUNDARY] && !decoded(lexer->lookahead)) ||
+    (!valid[PATTERN_START] &&
+      !valid[TRANSLATION_START] &&
+      layout_blank(lexer->lookahead, valid))
   )
     return scan_layout(lexer, valid);
   lexer->mark_end(lexer);

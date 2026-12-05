@@ -643,6 +643,9 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
     { prefix: "1,", suffix: "2p", names: [], text: "2p" },
     { prefix: "0", suffix: ",/a/p", names: [], text: ",/a/p" },
     { prefix: "0,", suffix: "/a/p", names: [], text: "/a/p" },
+    { prefix: "s", suffix: "/a/b/;p", names: ["s", "p"], text: "/a/b/" },
+    { prefix: "y", suffix: "/a/b/\np", names: ["y", "p"], text: "/a/b/" },
+    { prefix: "{\\", suffix: "/a/p};p", names: ["p"], text: "/a/p" },
     { prefix: "q", suffix: "5", names: ["q"], text: "5" },
     { prefix: "Q", suffix: "5", names: ["Q"], text: "5" },
     { prefix: "l", suffix: "5", names: ["l"], text: "5" },
@@ -725,12 +728,35 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
     });
   }
 
-  test(`${scope}: command decoding failures retain only preceding independent violations`, () => {
-    for (const { prefix, expected } of [
-      { prefix: "1!", expected: [] },
-      { prefix: "1!!", expected: [["duplicate_negation", "negation"]] },
-      { prefix: "1,2,3", expected: [["excess_address", "address_clause"]] },
-      { prefix: "1,2q", expected: [["excess_address", "address_clause"]] },
+  test(`${scope}: command decoding failures retain only preceding independent violations and address clauses without layout`, () => {
+    for (const { prefix, clause, expected } of [
+      { prefix: "1!", clause: 1, expected: [] },
+      {
+        prefix: "1!!",
+        clause: 1,
+        expected: [["duplicate_negation", "negation", 2, 3]],
+      },
+      {
+        prefix: "1,2,3",
+        clause: 5,
+        expected: [["excess_address", "address_clause", 3, 5]],
+      },
+      {
+        prefix: "1,2q",
+        clause: 3,
+        expected: [["excess_address", "address_clause", 1, 3]],
+      },
+      { prefix: "1, \t", clause: 2, expected: [] },
+      {
+        prefix: "1,2, ",
+        clause: 4,
+        expected: [["excess_address", "address_clause", 3, 4]],
+      },
+      {
+        prefix: ", ",
+        clause: 1,
+        expected: [["missing_address", "address_clause", 0, 0]],
+      },
     ]) {
       const source = Buffer.concat([
         Buffer.from(prefix),
@@ -739,16 +765,26 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
       ]);
       const { nodes } = parseSuccessfully(scope, source);
       const issues = nodes.filter(({ kind }) => kind === "syntax_issue");
+      const failureEnd = prefix.length + 1;
       assert.deepEqual(
-        issueSignatures(nodes).map(({ reason }, index) => [
+        issueSignatures(nodes).map(({ reason, range }, index) => [
           reason,
           nodes[issues[index].parent].kind,
+          range,
         ]),
         [
           ...expected,
-          ["invalid_encoding", "command"],
-          ["unexpected_command_text", "command"],
-        ],
+          ["invalid_encoding", "command", prefix.length, failureEnd],
+          ["unexpected_command_text", "command", failureEnd, failureEnd + 3],
+        ].map(([reason, owner, start, end]) => [
+          reason,
+          owner,
+          `[0, ${start}] - [0, ${end}]`,
+        ]),
+      );
+      assert.equal(
+        nodes.find(({ kind }) => kind === "address_clause").endByte,
+        clause,
       );
       assert.equal(nodes.filter(({ kind }) => kind === "command").length, 1);
       const edits = [{ byte: prefix.length, deleteBytes: 1, insert: "" }];

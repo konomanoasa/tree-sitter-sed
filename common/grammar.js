@@ -448,10 +448,10 @@ const textOperand = ($, kind, body) =>
     optional(body),
     $._text_end,
   );
-const delimiterIssues = ($) => [
+const openingDelimiterRecovery = ($) => [
   invalidOrIncomplete($, "missing_opening_delimiter"),
   issue($, "invalid_delimiter"),
-  issue($, "invalid_encoding"),
+  $._decode_boundary,
 ];
 const escapeIssues = ($) => [
   invalidOrIncomplete($, "invalid_control_escape"),
@@ -718,7 +718,7 @@ export default function defineGrammar(name) {
         return choice(
           seq(
             field("opening", leaf($, "invalid_address_prefix", "delimiter")),
-            choice(...delimiterIssues($)),
+            choice(...openingDelimiterRecovery($)),
           ),
           seq(
             field("opening", leaf($, "regex_start", "delimiter")),
@@ -842,7 +842,7 @@ export default function defineGrammar(name) {
                   seq(...substitutionTail($, $._flags_1_0)),
                 ),
               ),
-              ...delimiterIssues($),
+              ...openingDelimiterRecovery($),
             ),
           ),
         ),
@@ -877,7 +877,7 @@ export default function defineGrammar(name) {
                 closingDelimiter($, "translation_end", "unterminated_operand"),
               ),
             ),
-            ...delimiterIssues($),
+            ...openingDelimiterRecovery($),
           ),
         ),
       translation_string: ($) => repeat1($._operand_piece),
