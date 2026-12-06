@@ -2,7 +2,7 @@ use tree_sitter::{Parser, Query, QueryCursor, StreamingIterator};
 use tree_sitter_sed as grammar;
 
 #[test]
-fn parses_valid_source() {
+fn parses_source_and_exposes_node_types_and_highlights() {
   for (language, node_types, highlights, source) in [
     (
       grammar::LANGUAGE,

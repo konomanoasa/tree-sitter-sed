@@ -1,35 +1,4 @@
-export const symbols = [
-  "group_open",
-  "group_close",
-  "alternation",
-  "quantifier",
-  "interval_open",
-  "interval_close",
-  "interval_comma",
-  "count",
-  "bracket_open",
-  "bracket_close",
-  "bracket_negation",
-  "range_dash",
-  "pending_range_dash",
-  "range_continuation",
-  "regex_dot",
-  "regex_anchor",
-  "invalid_regex_operator",
-  "unmatched_group_close",
-  "orphan_interval_open",
-  "invalid_range_operator",
-  "incomplete_range_operator",
-  "invalid_interval_character",
-  "class_open",
-  "collating_open",
-  "equivalence_open",
-  "term_open_marker",
-  "term_close_marker",
-  "term_close",
-  "misplaced_class_start",
-  "term_text",
-];
+import tokenData from "./tokens.json" with { type: "json" };
 
 const quotedSymbols = [
   "regex_boundary",
@@ -39,9 +8,13 @@ const quotedSymbols = [
   "incomplete_interval_syntax",
 ];
 
-export const tokens = [
+const tokens = [
   "error_sentinel",
-  ...symbols.flatMap((name) => [name, `${name}_encoded`, `${name}_escaped`]),
+  ...tokenData.symbols.flatMap((name) => [
+    name,
+    `${name}_encoded`,
+    `${name}_escaped`,
+  ]),
   ...quotedSymbols.flatMap((name) => [name, `${name}_encoded`]),
   "blank",
   "separator",
@@ -688,8 +661,7 @@ export default function defineGrammar(name) {
           ),
         ),
       address: addressForms,
-      // A distinct symbol lets changed ranges report a `0` that an edit moves
-      // between a first address and a range end.
+      // Distinct symbols expose edits that move `0` between address roles in changed ranges.
       _range_end_address: addressForms,
       _regex_only_address: ($) => $.regex_address,
       _zero_address: ($) => alias($._zero_line_address, $.line_address),
@@ -1065,7 +1037,7 @@ export default function defineGrammar(name) {
         elementTerm($, "collating_open", "collating_close"),
       equivalence_class: ($) =>
         elementTerm($, "equivalence_open", "equivalence_close"),
-      _unknown_command: () => /[^ \t\n;{}abcdeFgGhHilnNpPqQrRstTvwWxyz=:]/,
+      _unknown_command: () => /[^ \t\n;{}abcdDeFgGhHilnNpPqQrRstTvwWxyz=:]/,
       ...flagRules(),
       ...defineIssueRules(issueDefinitions),
     },

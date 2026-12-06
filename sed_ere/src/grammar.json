@@ -6809,7 +6809,7 @@
     },
     "_unknown_command": {
       "type": "PATTERN",
-      "value": "[^ \\t\\n;{}abcdeFgGhHilnNpPqQrRstTvwWxyz=:]"
+      "value": "[^ \\t\\n;{}abcdDeFgGhHilnNpPqQrRstTvwWxyz=:]"
     },
     "_flags_0_0": {
       "type": "PREC_RIGHT",

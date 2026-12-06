@@ -24,6 +24,7 @@
     "bindings/rust/*.rs",
     "common/**/*.h",
     "common/**/*.js",
+    "common/**/*.json",
     "grammar.js",
     "pyproject.toml",
     "queries/*.scm",
@@ -62,7 +63,7 @@
     "tree-sitter": "0.25.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@types/node": "26.6.11",
     "node-gyp": "13.1.0",
     "tree-sitter-cli": "0.27.2",

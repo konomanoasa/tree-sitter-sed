@@ -1386,7 +1386,6 @@ static inline bool scan_flag(TSLexer *lexer, Scanner *s, const bool *valid) {
   return marked(lexer, valid, COMMAND_END);
 }
 static inline bool scan_normal(TSLexer *lexer, Scanner *s, const bool *valid) {
-  s->mode = NORMAL;
   if (valid[UNEXPECTED_COMMAND_TEXT] && scan_command_recovery(lexer, s, valid))
     return true;
   if (

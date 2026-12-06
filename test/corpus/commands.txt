@@ -1,5 +1,103 @@
 ==================
-Optional operands and word boundaries — "b\nt\nT\ne\n:x p\nb x#hi\nv0alpha p\n"
+Numeric version and shell commands
+:language(sed)
+:language(sed_ere)
+:cst
+==================
+q42;Q0;l80;v4.10
+e printf ok; printf done
+F;z
+
+---
+
+0:0  - 3:0    script
+0:0  - 3:0      command_list
+0:0  - 0:3        command
+0:0  - 0:3          numeric_command
+0:0  - 0:1            name: command_name `q`
+0:1  - 0:3            argument: number `42`
+0:3  - 0:4        command_separator `;`
+0:4  - 0:6        command
+0:4  - 0:6          numeric_command
+0:4  - 0:5            name: command_name `Q`
+0:5  - 0:6            argument: number `0`
+0:6  - 0:7        command_separator `;`
+0:7  - 0:10       command
+0:7  - 0:10         numeric_command
+0:7  - 0:8            name: command_name `l`
+0:8  - 0:10           argument: number `80`
+0:10 - 0:11       command_separator `;`
+0:11 - 0:16       command
+0:11 - 0:16         version_command
+0:11 - 0:12           name: command_name `v`
+0:12 - 0:16           version: version
+0:12 - 0:16             version_text `4.10`
+0:16 - 1:0        command_separator
+0:16 - 0:17         `\n`
+1:0  - 1:24       command
+1:0  - 1:24         execute_command
+1:0  - 1:1            name: command_name `e`
+1:2  - 1:24           command: shell_command
+1:2  - 1:24             shell_text `printf ok; printf done`
+1:24 - 2:0        command_separator
+1:24 - 1:25         `\n`
+2:0  - 2:1        command
+2:0  - 2:1          simple_command
+2:0  - 2:1            name: command_name `F`
+2:1  - 2:2        command_separator `;`
+2:2  - 2:3        command
+2:2  - 2:3          simple_command
+2:2  - 2:3            name: command_name `z`
+2:3  - 3:0        command_separator
+2:3  - 2:4          `\n`
+
+==================
+Control layout before commands
+:language(sed)
+:language(sed_ere)
+:cst
+==================
+p;p;p
+---
+
+0:0 - 0:8   script
+0:1 - 0:8     command_list
+0:1 - 0:2       command
+0:1 - 0:2         simple_command
+0:1 - 0:2           name: command_name `p`
+0:2 - 0:3       command_separator `;`
+0:4 - 0:5       command
+0:4 - 0:5         simple_command
+0:4 - 0:5           name: command_name `p`
+0:5 - 0:6       command_separator `;`
+0:7 - 0:8       command
+0:7 - 0:8         simple_command
+0:7 - 0:8           name: command_name `p`
+
+==================
+Blank script " "
+:language(sed)
+:language(sed_ere)
+:cst
+==================
+ 
+---
+
+0:0 - 0:1   script ` `
+
+==================
+Blank script "\t "
+:language(sed)
+:language(sed_ere)
+:cst
+==================
+	 
+---
+
+0:0 - 0:2   script `\t `
+
+==================
+Optional operands and word boundaries
 :language(sed)
 :language(sed_ere)
 ==================
@@ -11,7 +109,8 @@ e
 b x#hi
 v0alpha p
 
-------------------
+---
+
 (script
   (command_list
     (command
@@ -58,7 +157,7 @@ v0alpha p
     (command_separator)))
 
 ==================
-Zero address read and opaque operands — "0r file;name\nb loop\n:loop\ne echo hi; pwd\n"
+Zero address read and opaque operands
 :language(sed)
 :language(sed_ere)
 ==================
@@ -67,7 +166,8 @@ b loop
 :loop
 e echo hi; pwd
 
-------------------
+---
+
 (script
   (command_list
     (command
@@ -100,14 +200,98 @@ e echo hi; pwd
     (command_separator)))
 
 ==================
-Control escape issues retain their operand — "s/\\c\\./x/;s/a/\\c\\./;y/a/\\c\\./\na \\c\\.\n"
+Empty script
+:language(sed)
+:language(sed_ere)
+:cst
+==================
+
+---
+
+0:0 - 0:0   script
+
+==================
+Leading layout " p"
+:language(sed)
+:language(sed_ere)
+:cst
+==================
+ p
+---
+
+0:0 - 0:2   script
+0:1 - 0:2     command_list
+0:1 - 0:2       command
+0:1 - 0:2         simple_command
+0:1 - 0:2           name: command_name `p`
+
+==================
+Leading layout "  !p"
+:language(sed)
+:language(sed_ere)
+:cst
+==================
+  !p
+---
+
+0:0 - 0:4   script
+0:2 - 0:4     command_list
+0:2 - 0:4       command
+0:2 - 0:3         negation: negation
+0:2 - 0:3           "!"
+0:3 - 0:4         simple_command
+0:3 - 0:4           name: command_name `p`
+
+==================
+Leading layout "  #n"
+:language(sed)
+:language(sed_ere)
+:cst
+==================
+  #n
+---
+
+0:0 - 0:4   script
+0:2 - 0:4     command_list
+0:2 - 0:4       comment
+0:2 - 0:4         comment_text `#n`
+
+==================
+Leading layout "\n   "
+:language(sed)
+:language(sed_ere)
+:cst
+==================
+
+   
+---
+
+0:0 - 1:3   script
+0:0 - 1:0     command_list
+0:0 - 1:0       command_separator
+0:0 - 0:1         `\n`
+
+==================
+Control-only layout has no command list
+:language(sed)
+:language(sed_ere)
+:cst
+==================
+
+---
+
+0:0 - 0:3   script `\r\v\f`
+
+==================
+Control escape issues retain their operand
 :language(sed)
 :language(sed_ere)
 ==================
 s/\c\./x/;s/a/\c\./;y/a/\c\./
 a \c\.
 
-------------------
+---
+
 (script
   (command_list
     (command
@@ -171,13 +355,14 @@ a \c\.
     (command_separator)))
 
 ==================
-Incomplete command ":" — ":"
+Incomplete command ":"
 :language(sed)
 :language(sed_ere)
 :cst
 ==================
 :
-------------------
+---
+
 0:0 - 0:1   script
 0:0 - 0:1     command_list
 0:0 - 0:1       command
@@ -188,7 +373,7 @@ Incomplete command ":" — ":"
 0:1 - 0:1               missing_operand
 
 ==================
-Control escapes zero steps and issue payloads — "ax\\c\\.\n0~0r x\n0~,/a/p\n!!p\ns/a\\{1\\n\\}/x/\ns/a\\{1\\q\\}/x/\n"
+Control escapes zero steps and issue payloads (GNU BRE)
 :language(sed)
 ==================
 ax\c\.
@@ -198,7 +383,8 @@ ax\c\.
 s/a\{1\n\}/x/
 s/a\{1\q\}/x/
 
-------------------
+---
+
 (script
   (command_list
     (command
@@ -301,7 +487,7 @@ s/a\{1\q\}/x/
     (command_separator)))
 
 ==================
-Control escapes zero steps and issue payloads — "ax\\c\\.\n0~0r x\n0~,/a/p\n!!p\ns/a{1\\n}/x/\ns/a{1\\q}/x/\n"
+Control escapes zero steps and issue payloads (GNU ERE)
 :language(sed_ere)
 ==================
 ax\c\.
@@ -311,7 +497,8 @@ ax\c\.
 s/a{1\n}/x/
 s/a{1\q}/x/
 
-------------------
+---
+
 (script
   (command_list
     (command
@@ -414,122 +601,14 @@ s/a{1\q}/x/
     (command_separator)))
 
 ==================
-Empty script — ""
-:language(sed)
-:language(sed_ere)
-:cst
-==================
-
-------------------
-0:0 - 0:0   script
-
-==================
-Numeric version and shell commands — "q42;Q0;l80;v4.10\ne printf ok; printf done\nF;z\n"
-:language(sed)
-:language(sed_ere)
-:cst
-==================
-q42;Q0;l80;v4.10
-e printf ok; printf done
-F;z
-
-------------------
-0:0  - 3:0    script
-0:0  - 3:0      command_list
-0:0  - 0:3        command
-0:0  - 0:3          numeric_command
-0:0  - 0:1            name: command_name `q`
-0:1  - 0:3            argument: number `42`
-0:3  - 0:4        command_separator `;`
-0:4  - 0:6        command
-0:4  - 0:6          numeric_command
-0:4  - 0:5            name: command_name `Q`
-0:5  - 0:6            argument: number `0`
-0:6  - 0:7        command_separator `;`
-0:7  - 0:10       command
-0:7  - 0:10         numeric_command
-0:7  - 0:8            name: command_name `l`
-0:8  - 0:10           argument: number `80`
-0:10 - 0:11       command_separator `;`
-0:11 - 0:16       command
-0:11 - 0:16         version_command
-0:11 - 0:12           name: command_name `v`
-0:12 - 0:16           version: version
-0:12 - 0:16             version_text `4.10`
-0:16 - 1:0        command_separator
-0:16 - 0:17         `\n`
-1:0  - 1:24       command
-1:0  - 1:24         execute_command
-1:0  - 1:1            name: command_name `e`
-1:2  - 1:24           command: shell_command
-1:2  - 1:24             shell_text `printf ok; printf done`
-1:24 - 2:0        command_separator
-1:24 - 1:25         `\n`
-2:0  - 2:1        command
-2:0  - 2:1          simple_command
-2:0  - 2:1            name: command_name `F`
-2:1  - 2:2        command_separator `;`
-2:2  - 2:3        command
-2:2  - 2:3          simple_command
-2:2  - 2:3            name: command_name `z`
-2:3  - 3:0        command_separator
-2:3  - 2:4          `\n`
-
-==================
-Control layout before commands — "\rp;\u000bp;\fp"
-:language(sed)
-:language(sed_ere)
-:cst
-==================
-p;p;p
-------------------
-0:0 - 0:8   script
-0:1 - 0:8     command_list
-0:1 - 0:2       command
-0:1 - 0:2         simple_command
-0:1 - 0:2           name: command_name `p`
-0:2 - 0:3       command_separator `;`
-0:4 - 0:5       command
-0:4 - 0:5         simple_command
-0:4 - 0:5           name: command_name `p`
-0:5 - 0:6       command_separator `;`
-0:7 - 0:8       command
-0:7 - 0:8         simple_command
-0:7 - 0:8           name: command_name `p`
-
-==================
-Carriage return after address — "1\rp"
-:language(sed)
-:language(sed_ere)
-:cst
-==================
-1p
-------------------
-0:0 - 0:3   script
-0:0 - 0:3     command_list
-0:0 - 0:2       command
-0:0 - 0:1         address: address_clause
-0:0 - 0:1           address
-0:0 - 0:1             line_address
-0:0 - 0:1               first: number `1`
-0:1 - 0:2         issue: syntax_issue
-0:1 - 0:2           invalid_syntax
-0:1 - 0:2             unknown_command `\r`
-0:2 - 0:2         issue: syntax_issue
-0:2 - 0:2           invalid_syntax
-0:2 - 0:2             missing_command_separator
-0:2 - 0:3       command
-0:2 - 0:3         simple_command
-0:2 - 0:3           name: command_name `p`
-
-==================
-Regex address cannot follow address without comma — "1/a/p"
+Regex address cannot follow address without comma
 :language(sed)
 :language(sed_ere)
 :cst
 ==================
 1/a/p
-------------------
+---
+
 0:0 - 0:5   script
 0:0 - 0:5     command_list
 0:0 - 0:2       command
@@ -550,38 +629,14 @@ Regex address cannot follow address without comma — "1/a/p"
 0:3 - 0:5             literal `/p`
 
 ==================
-Space cannot replace an address separator — "1 2p"
-:language(sed)
-:language(sed_ere)
-:cst
-==================
-1 2p
-------------------
-0:0 - 0:4   script
-0:0 - 0:4     command_list
-0:0 - 0:3       command
-0:0 - 0:1         address: address_clause
-0:0 - 0:1           address
-0:0 - 0:1             line_address
-0:0 - 0:1               first: number `1`
-0:2 - 0:3         issue: syntax_issue
-0:2 - 0:3           invalid_syntax
-0:2 - 0:3             unknown_command `2`
-0:3 - 0:3         issue: syntax_issue
-0:3 - 0:3           invalid_syntax
-0:3 - 0:3             missing_command_separator
-0:3 - 0:4       command
-0:3 - 0:4         simple_command
-0:3 - 0:4           name: command_name `p`
-
-==================
-Address after negation is an unknown command — "$!$p"
+Address after negation is an unknown command
 :language(sed)
 :language(sed_ere)
 :cst
 ==================
 $!$p
-------------------
+---
+
 0:0 - 0:4   script
 0:0 - 0:4     command_list
 0:0 - 0:3       command
@@ -601,13 +656,14 @@ $!$p
 0:3 - 0:4           name: command_name `p`
 
 ==================
-Comma after negation — "!,"
+Comma after negation
 :language(sed)
 :language(sed_ere)
 :cst
 ==================
 !,
-------------------
+---
+
 0:0 - 0:2   script
 0:0 - 0:2     command_list
 0:0 - 0:2       command
@@ -618,13 +674,14 @@ Comma after negation — "!,"
 0:1 - 0:2             unknown_command `,`
 
 ==================
-Backslash after address — "1\\"
+Backslash after address
 :language(sed)
 :language(sed_ere)
 :cst
 ==================
 1\
-------------------
+---
+
 0:0 - 0:2   script
 0:0 - 0:2     command_list
 0:0 - 0:2       command
@@ -637,13 +694,14 @@ Backslash after address — "1\\"
 0:1 - 0:2             unknown_command `\\`
 
 ==================
-NUL command — "\u0000"
+NUL command
 :language(sed)
 :language(sed_ere)
 :cst
 ==================
  
-------------------
+---
+
 0:0 - 0:1   script
 0:0 - 0:1     command_list
 0:0 - 0:1       command
@@ -652,13 +710,14 @@ NUL command — "\u0000"
 0:0 - 0:1             unknown_command `\0`
 
 ==================
-Unknown uppercase command — "1S"
+Unknown uppercase command
 :language(sed)
 :language(sed_ere)
 :cst
 ==================
 1S
-------------------
+---
+
 0:0 - 0:2   script
 0:0 - 0:2     command_list
 0:0 - 0:2       command
@@ -671,13 +730,14 @@ Unknown uppercase command — "1S"
 0:1 - 0:2             unknown_command `S`
 
 ==================
-NUL after command — "p\u0000"
+NUL after command
 :language(sed)
 :language(sed_ere)
 :cst
 ==================
 p 
-------------------
+---
+
 0:0 - 0:2   script
 0:0 - 0:2     command_list
 0:0 - 0:1       command
@@ -692,13 +752,14 @@ p 
 0:1 - 0:2             unknown_command `\0`
 
 ==================
-Duplicate negation — "!!p"
+Duplicate negation
 :language(sed)
 :language(sed_ere)
 :cst
 ==================
 !!p
-------------------
+---
+
 0:0 - 0:3   script
 0:0 - 0:3     command_list
 0:0 - 0:3       command
@@ -712,13 +773,14 @@ Duplicate negation — "!!p"
 0:2 - 0:3           name: command_name `p`
 
 ==================
-Incomplete command "1" — "1"
+Incomplete command "1"
 :language(sed)
 :language(sed_ere)
 :cst
 ==================
 1
-------------------
+---
+
 0:0 - 0:1   script
 0:0 - 0:1     command_list
 0:0 - 0:1       command
@@ -731,14 +793,15 @@ Incomplete command "1" — "1"
 0:1 - 0:1             missing_command
 
 ==================
-Incomplete command "1\n" — "1\n"
+Incomplete command "1\n"
 :language(sed)
 :language(sed_ere)
 :cst
 ==================
 1
 
-------------------
+---
+
 0:0 - 1:0   script
 0:0 - 1:0     command_list
 0:0 - 0:1       command
@@ -753,14 +816,15 @@ Incomplete command "1\n" — "1\n"
 0:1 - 0:2         `\n`
 
 ==================
-Incomplete command "r\n" — "r\n"
+Incomplete command "r\n"
 :language(sed)
 :language(sed_ere)
 :cst
 ==================
 r
 
-------------------
+---
+
 0:0 - 1:0   script
 0:0 - 1:0     command_list
 0:0 - 0:1       command
@@ -773,13 +837,14 @@ r
 0:1 - 0:2         `\n`
 
 ==================
-Incomplete command "{p" — "{p"
+Incomplete command "{p"
 :language(sed)
 :language(sed_ere)
 :cst
 ==================
 {p
-------------------
+---
+
 0:0 - 0:2   script
 0:0 - 0:2     command_list
 0:0 - 0:2       command
@@ -794,88 +859,53 @@ Incomplete command "{p" — "{p"
 0:2 - 0:2               missing_closing_delimiter
 
 ==================
-Blank script " " — " "
+Carriage return after address
 :language(sed)
 :language(sed_ere)
 :cst
 ==================
- 
-------------------
-0:0 - 0:1   script ` `
+1p
+---
+
+0:0 - 0:3   script
+0:0 - 0:3     command_list
+0:0 - 0:2       command
+0:0 - 0:1         address: address_clause
+0:0 - 0:1           address
+0:0 - 0:1             line_address
+0:0 - 0:1               first: number `1`
+0:1 - 0:2         issue: syntax_issue
+0:1 - 0:2           invalid_syntax
+0:1 - 0:2             unknown_command `\r`
+0:2 - 0:2         issue: syntax_issue
+0:2 - 0:2           invalid_syntax
+0:2 - 0:2             missing_command_separator
+0:2 - 0:3       command
+0:2 - 0:3         simple_command
+0:2 - 0:3           name: command_name `p`
 
 ==================
-Blank script "\t " — "\t "
+Space cannot replace an address separator
 :language(sed)
 :language(sed_ere)
 :cst
 ==================
-	 
-------------------
-0:0 - 0:2   script `\t `
+1 2p
+---
 
-==================
-Leading layout " p" — " p"
-:language(sed)
-:language(sed_ere)
-:cst
-==================
- p
-------------------
-0:0 - 0:2   script
-0:1 - 0:2     command_list
-0:1 - 0:2       command
-0:1 - 0:2         simple_command
-0:1 - 0:2           name: command_name `p`
-
-==================
-Leading layout "  !p" — "  !p"
-:language(sed)
-:language(sed_ere)
-:cst
-==================
-  !p
-------------------
 0:0 - 0:4   script
-0:2 - 0:4     command_list
-0:2 - 0:4       command
-0:2 - 0:3         negation: negation
-0:2 - 0:3           "!"
+0:0 - 0:4     command_list
+0:0 - 0:3       command
+0:0 - 0:1         address: address_clause
+0:0 - 0:1           address
+0:0 - 0:1             line_address
+0:0 - 0:1               first: number `1`
+0:2 - 0:3         issue: syntax_issue
+0:2 - 0:3           invalid_syntax
+0:2 - 0:3             unknown_command `2`
+0:3 - 0:3         issue: syntax_issue
+0:3 - 0:3           invalid_syntax
+0:3 - 0:3             missing_command_separator
+0:3 - 0:4       command
 0:3 - 0:4         simple_command
 0:3 - 0:4           name: command_name `p`
-
-==================
-Leading layout "  #n" — "  #n"
-:language(sed)
-:language(sed_ere)
-:cst
-==================
-  #n
-------------------
-0:0 - 0:4   script
-0:2 - 0:4     command_list
-0:2 - 0:4       comment
-0:2 - 0:4         comment_text `#n`
-
-==================
-Leading layout "\n   " — "\n   "
-:language(sed)
-:language(sed_ere)
-:cst
-==================
-
-   
-------------------
-0:0 - 1:3   script
-0:0 - 1:0     command_list
-0:0 - 1:0       command_separator
-0:0 - 0:1         `\n`
-
-==================
-Control-only layout has no command list
-:language(sed)
-:language(sed_ere)
-:cst
-==================
-
-------------------
-0:0 - 0:3   script `\r\v\f`
