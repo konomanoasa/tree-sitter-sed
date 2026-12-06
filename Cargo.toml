@@ -1,6 +1,6 @@
 [package]
 name = "tree-sitter-sed"
-version = "0.26.2"
+version = "0.27.0"
 description = "Tree-sitter grammars for GNU sed."
 readme = "README.md"
 license = "MIT"
