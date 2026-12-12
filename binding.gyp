@@ -4,10 +4,10 @@
       "target_name": "tree_sitter_sed_binding",
       "sources": [
         "bindings/node/binding.cc",
-        "src/parser.c",
-        "src/scanner.c",
         "sed_ere/src/parser.c",
-        "sed_ere/src/scanner.c"
+        "sed_ere/src/scanner.c",
+        "src/parser.c",
+        "src/scanner.c"
       ],
       "include_dirs": ["src", "sed_ere/src"],
       "dependencies": [

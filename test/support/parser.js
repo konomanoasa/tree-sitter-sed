@@ -4,16 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before } from "node:test";
 import { createTreeSitter } from "../../scripts/tree-sitter.js";
-import {
-  issueSignatures,
-  parseCst,
-  publicNodes,
-  sourceEndPoint,
-} from "./cst.js";
+import { issueSignatures, parseCst, publicNodes } from "./cst.js";
 
 const commandTimeoutMs = 60_000;
 const cstOutputLimitBytes = 16 * 1024 * 1024;
-const summaryTimeoutMicros = 10_000_000;
 
 let temporaryDirectory;
 let treeSitter;
@@ -70,7 +64,7 @@ function formatEdit({ byte, deleteBytes, insert }) {
   return `${byte} ${deleteBytes} ${insert}`;
 }
 
-function parse(scope, source, edits = []) {
+function runParse(scope, source, args, edits = []) {
   const sourcePath = join(temporaryDirectory, `fixture-${fixtureNumber}.sed`);
   fixtureNumber += 1;
   writeFileSync(sourcePath, source);
@@ -81,7 +75,7 @@ function parse(scope, source, edits = []) {
       "utf8",
       "--scope",
       scope,
-      "--cst",
+      ...args,
       sourcePath,
       ...(edits.length === 0 ? [] : ["--edits", ...edits.map(formatEdit)]),
     ],
@@ -91,13 +85,16 @@ function parse(scope, source, edits = []) {
       timeout: commandTimeoutMs,
     },
   );
-  if (result.error) {
-    throw result.error;
-  }
+  assert.ifError(result.error);
   assert.ok(
     result.status === 0 || result.status === 1,
-    result.stdout + result.stderr,
+    (result.stdout ?? "") + result.stderr,
   );
+  return result;
+}
+
+function parse(scope, source, edits = []) {
+  const result = runParse(scope, source, ["--cst"], edits);
   result.nodes = parseCst(result.stdout, applyEdits(source, edits));
   return result;
 }
@@ -107,39 +104,6 @@ function parseSuccessfully(scope, source, edits = []) {
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.doesNotMatch(result.stdout, /^[0-9: \t-]+•/m, result.stdout);
   return result;
-}
-
-function relexedTokens(scope, source, edits) {
-  const sourcePath = join(temporaryDirectory, `fixture-${fixtureNumber}.sed`);
-  fixtureNumber += 1;
-  writeFileSync(sourcePath, source);
-  const result = treeSitter.run(
-    [
-      "parse",
-      "--encoding",
-      "utf8",
-      "--scope",
-      scope,
-      "--quiet",
-      "--debug",
-      "normal",
-      sourcePath,
-      "--edits",
-      ...edits.map(formatEdit),
-    ],
-    {
-      encoding: "utf8",
-      maxBuffer: cstOutputLimitBytes,
-      timeout: commandTimeoutMs,
-    },
-  );
-  assert.ifError(result.error);
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-  const logs = result.stderr.split("\nparse_after_edit\n");
-  assert.equal(logs.length, 2, "parser logged no reparse");
-  return logs[1]
-    .split("\n")
-    .filter((line) => line.startsWith("lexed_lookahead")).length;
 }
 
 function assertIncrementalContract(fresh, incremental, context) {
@@ -164,52 +128,10 @@ function assertIncrementalContract(fresh, incremental, context) {
   }
 }
 
-function parseSummary(scope, source, timeoutMicros = summaryTimeoutMicros) {
-  const sourcePath = join(temporaryDirectory, `summary-${fixtureNumber++}.sed`);
-  writeFileSync(sourcePath, source);
-  const result = treeSitter.run(
-    [
-      "parse",
-      "--encoding",
-      "utf8",
-      "--scope",
-      scope,
-      "--quiet",
-      "--json-summary",
-      "--timeout",
-      String(timeoutMicros),
-      sourcePath,
-    ],
-    { encoding: "utf8", timeout: commandTimeoutMs },
-  );
-  assert.ifError(result.error);
-  assert.ok(
-    result.status === 0 || result.status === 1,
-    result.stdout + result.stderr,
-  );
-  const start = result.stdout.indexOf("{\n");
-  assert.notEqual(start, -1, "parser produced no summary");
-  const { parse_summaries: summaries } = JSON.parse(result.stdout.slice(start));
-  assert.equal(summaries?.length, 1, "parser produced no complete root");
-  const summary = summaries[0];
-  assert.equal(
-    `${summary.end.row}:${summary.end.column}`,
-    sourceEndPoint(source),
-    "root must reach the source end",
-  );
-  assert.equal(
-    summary.bytes,
-    Buffer.byteLength(source),
-    "parser omitted source bytes",
-  );
-  return summary;
-}
-
 export {
   applyEdits,
   assertIncrementalContract,
   parse,
   parseSuccessfully,
-  parseSummary,
-  relexedTokens,
+  runParse,
 };

@@ -6,8 +6,18 @@ import {
   assertIncrementalContract,
   parse,
   parseSuccessfully,
-  relexedTokens,
+  runParse,
 } from "./support/parser.js";
+
+function relexedTokens(scope, source, edits) {
+  const result = runParse(scope, source, ["--quiet", "--debug=normal"], edits);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  const logs = result.stderr.split("\nparse_after_edit\n");
+  assert.equal(logs.length, 2, "parser logged no reparse");
+  return logs[1]
+    .split("\n")
+    .filter((line) => line.startsWith("lexed_lookahead")).length;
+}
 
 const reuseCommandCount = 100;
 const maxRelexedTokens = 10;

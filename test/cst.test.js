@@ -3,14 +3,44 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { grammars, root } from "../scripts/tree-sitter.js";
-import { issueSignatures, parseCst, publicNodes } from "./support/cst.js";
+import {
+  issueSignatures,
+  parseCst,
+  publicNodes,
+  sourceEndPoint,
+} from "./support/cst.js";
 import {
   applyEdits,
   assertIncrementalContract,
   parse,
   parseSuccessfully,
-  parseSummary,
+  runParse,
 } from "./support/parser.js";
+
+function parseSummary(scope, source, timeoutMicros) {
+  const result = runParse(scope, source, [
+    "--quiet",
+    "--json-summary",
+    "--timeout",
+    String(timeoutMicros),
+  ]);
+  const start = result.stdout.indexOf("{\n");
+  assert.notEqual(start, -1, "parser produced no summary");
+  const { parse_summaries: summaries } = JSON.parse(result.stdout.slice(start));
+  assert.equal(summaries?.length, 1, "parser produced no complete root");
+  const summary = summaries[0];
+  assert.equal(
+    `${summary.end.row}:${summary.end.column}`,
+    sourceEndPoint(source),
+    "root must reach the source end",
+  );
+  assert.equal(
+    summary.bytes,
+    Buffer.byteLength(source),
+    "parser omitted source bytes",
+  );
+  return summary;
+}
 
 function parseCorpus(text) {
   const sections = text.split("==================\n");

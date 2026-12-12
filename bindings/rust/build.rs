@@ -1,4 +1,4 @@
-use std::{env, path::Path};
+use std::path::Path;
 
 fn main() {
   let mut build = cc::Build::new();
@@ -6,24 +6,18 @@ fn main() {
   if build.get_compiler().is_like_msvc() {
     build.flag("-utf-8");
   }
-  if env::var("TARGET").expect("Cargo must provide TARGET")
-    == "wasm32-unknown-unknown"
-  {
-    let headers = env::var_os("DEP_TREE_SITTER_LANGUAGE_WASM_HEADERS")
-      .expect("tree-sitter-language must provide WebAssembly headers");
-    build.include(&headers);
-    println!("cargo::rerun-if-changed={}", Path::new(&headers).display());
-  }
 
   let grammars = [
     ("src", "tree-sitter-sed"),
     ("sed_ere/src", "tree-sitter-sed-ere"),
   ];
-  for (directory, _) in grammars {
-    println!("cargo::rerun-if-changed={directory}");
-  }
-  for header in ["common/scanner.h", "common/tokens.h"] {
-    println!("cargo::rerun-if-changed={header}");
+  let headers = ["common/scanner.h", "common/tokens.h"];
+  for path in grammars
+    .iter()
+    .map(|&(directory, _)| directory)
+    .chain(headers)
+  {
+    println!("cargo::rerun-if-changed={path}");
   }
 
   for (directory, library) in grammars {

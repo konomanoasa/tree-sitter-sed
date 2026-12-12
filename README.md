@@ -14,9 +14,12 @@ GNU sed 4.10.
 npm install tree-sitter-sed
 ```
 
-## Parsing Option
+## Grammars
 
-For GNU ERE parsing, use `sed_ere`.
+| Grammar ID | Dialect |
+| ---------- | ------- |
+| `sed`      | GNU BRE |
+| `sed_ere`  | GNU ERE |
 
 ## Development
 

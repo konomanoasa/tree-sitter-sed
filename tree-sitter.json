@@ -19,6 +19,7 @@
       "title": "GNU sed (ERE)",
       "scope": "source.sed.ere",
       "path": "sed_ere",
+      "file-types": ["sed"],
       "highlights": "queries/highlights.scm",
       "external-files": [
         "common/scanner.h",
@@ -29,8 +30,8 @@
   ],
   "metadata": {
     "version": "0.27.0",
-    "license": "MIT",
     "description": "Tree-sitter grammars for GNU sed.",
+    "license": "MIT",
     "links": {
       "repository": "https://github.com/konomanoasa/tree-sitter-sed"
     }

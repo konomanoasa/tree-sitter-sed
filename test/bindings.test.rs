@@ -3,23 +3,26 @@ use tree_sitter_sed as grammar;
 
 #[test]
 fn parses_source_and_exposes_node_types_and_highlights() {
-  for (language, node_types, highlights, source) in [
+  for (name, language, node_types, highlights, source) in [
     (
-      grammar::LANGUAGE,
-      grammar::NODE_TYPES,
-      grammar::HIGHLIGHTS_QUERY,
+      "sed",
+      grammar::LANGUAGE_SED,
+      grammar::NODE_TYPES_SED,
+      grammar::HIGHLIGHTS_QUERY_SED,
       r"/a\+/p",
     ),
     (
-      grammar::LANGUAGE_ERE,
-      grammar::NODE_TYPES_ERE,
-      grammar::HIGHLIGHTS_QUERY_ERE,
+      "sed_ere",
+      grammar::LANGUAGE_SED_ERE,
+      grammar::NODE_TYPES_SED_ERE,
+      grammar::HIGHLIGHTS_QUERY_SED_ERE,
       "/a+/p",
     ),
   ] {
     let language = language.into();
     let mut parser = Parser::new();
     parser.set_language(&language).unwrap();
+    assert_eq!(language.name(), Some(name));
     let tree = parser.parse(source, None).unwrap();
     let root = tree.root_node();
     assert_eq!(root.kind(), "script");
