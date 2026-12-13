@@ -20,7 +20,7 @@ Commands and GNU address forms
           (regex_address
             opening: (delimiter)
             (regular_expression
-              (alternation
+              body: (alternation
                 (regex_branch
                   (regex_character
                     (literal)))))
@@ -93,7 +93,7 @@ GNU address forms
 0:2  - 0:6              regex_address
 0:2  - 0:3                opening: delimiter `/`
 0:3  - 0:4                regular_expression
-0:3  - 0:4                  alternation
+0:3  - 0:4                  body: alternation
 0:3  - 0:4                    regex_branch
 0:3  - 0:4                      regex_character
 0:3  - 0:4                        literal `a`
@@ -862,7 +862,7 @@ A line-zero address starts a range ending in a regex address
 0:2 - 0:5             regex_address
 0:2 - 0:3               opening: delimiter `/`
 0:3 - 0:4               regular_expression
-0:3 - 0:4                 alternation
+0:3 - 0:4                 body: alternation
 0:3 - 0:4                   regex_branch
 0:3 - 0:4                     regex_character
 0:3 - 0:4                       literal `a`
@@ -893,7 +893,7 @@ A periodic line-zero address starts a range ending in a regex address
 0:6  - 0:9              regex_address
 0:6  - 0:7                opening: delimiter `/`
 0:7  - 0:8                regular_expression
-0:7  - 0:8                  alternation
+0:7  - 0:8                  body: alternation
 0:7  - 0:8                    regex_branch
 0:7  - 0:8                      regex_character
 0:7  - 0:8                        literal `b`
@@ -923,7 +923,7 @@ A line-zero range permits an omitted periodic step before a regex address
 0:3 - 0:6             regex_address
 0:3 - 0:4               opening: delimiter `/`
 0:4 - 0:5               regular_expression
-0:4 - 0:5                 alternation
+0:4 - 0:5                 body: alternation
 0:4 - 0:5                   regex_branch
 0:4 - 0:5                     regex_character
 0:4 - 0:5                       literal `a`
@@ -954,7 +954,7 @@ A line-zero range permits a zero periodic step before a regex address
 0:4 - 0:7             regex_address
 0:4 - 0:5               opening: delimiter `/`
 0:5 - 0:6               regular_expression
-0:5 - 0:6                 alternation
+0:5 - 0:6                 body: alternation
 0:5 - 0:6                   regex_branch
 0:5 - 0:6                     regex_character
 0:5 - 0:6                       literal `a`
@@ -985,7 +985,7 @@ Negation follows a line-zero range with a zero periodic step
 0:4 - 0:7             regex_address
 0:4 - 0:5               opening: delimiter `/`
 0:5 - 0:6               regular_expression
-0:5 - 0:6                 alternation
+0:5 - 0:6                 body: alternation
 0:5 - 0:6                   regex_branch
 0:5 - 0:6                     regex_character
 0:5 - 0:6                       literal `a`
@@ -1158,7 +1158,7 @@ Optional operand after zero step range "e ;"
 0:4  - 0:7              regex_address
 0:4  - 0:5                opening: delimiter `/`
 0:5  - 0:6                regular_expression
-0:5  - 0:6                  alternation
+0:5  - 0:6                  body: alternation
 0:5  - 0:6                    regex_branch
 0:5  - 0:6                      regex_character
 0:5  - 0:6                        literal `a`
@@ -1191,7 +1191,7 @@ Optional operand after zero step range "b x"
 0:4  - 0:7              regex_address
 0:4  - 0:5                opening: delimiter `/`
 0:5  - 0:6                regular_expression
-0:5  - 0:6                  alternation
+0:5  - 0:6                  body: alternation
 0:5  - 0:6                    regex_branch
 0:5  - 0:6                      regex_character
 0:5  - 0:6                        literal `a`
@@ -1224,7 +1224,7 @@ Optional operand after zero step range "T x"
 0:4  - 0:7              regex_address
 0:4  - 0:5                opening: delimiter `/`
 0:5  - 0:6                regular_expression
-0:5  - 0:6                  alternation
+0:5  - 0:6                  body: alternation
 0:5  - 0:6                    regex_branch
 0:5  - 0:6                      regex_character
 0:5  - 0:6                        literal `a`
@@ -1257,7 +1257,7 @@ Optional operand after zero step range "v 4"
 0:4  - 0:7              regex_address
 0:4  - 0:5                opening: delimiter `/`
 0:5  - 0:6                regular_expression
-0:5  - 0:6                  alternation
+0:5  - 0:6                  body: alternation
 0:5  - 0:6                    regex_branch
 0:5  - 0:6                      regex_character
 0:5  - 0:6                        literal `a`
@@ -1289,7 +1289,7 @@ Optional operand after zero step range "l 5"
 0:3 - 0:6             regex_address
 0:3 - 0:4               opening: delimiter `/`
 0:4 - 0:5               regular_expression
-0:4 - 0:5                 alternation
+0:4 - 0:5                 body: alternation
 0:4 - 0:5                   regex_branch
 0:4 - 0:5                     regex_character
 0:4 - 0:5                       literal `a`
@@ -1795,7 +1795,7 @@ Control delimiter escape in address
 0:0 - 0:7             regex_address
 0:0 - 0:2               opening: delimiter `\\c`
 0:2 - 0:6               regular_expression
-0:2 - 0:6                 alternation
+0:2 - 0:6                 body: alternation
 0:2 - 0:6                   regex_branch
 0:2 - 0:4                     regex_character
 0:2 - 0:4                       escape `\\c`
@@ -1822,7 +1822,7 @@ Backslash address delimiter
 0:0 - 0:4             regex_address
 0:0 - 0:2               opening: delimiter `\\\\`
 0:2 - 0:3               regular_expression
-0:2 - 0:3                 alternation
+0:2 - 0:3                 body: alternation
 0:2 - 0:3                   regex_branch
 0:2 - 0:3                     regex_character
 0:2 - 0:3                       literal `b`

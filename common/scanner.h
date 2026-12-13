@@ -30,6 +30,12 @@ enum Bracket {
   BRACKET_BODY,
   BRACKET_AFTER_OPEN,
 };
+enum IntervalStage {
+  INTERVAL_NONE,
+  INTERVAL_START,
+  INTERVAL_FIRST,
+  INTERVAL_SECOND
+};
 enum TermStage {
   TERM_STAGE_NONE,
   TERM_STAGE_OPEN_MARKER,
@@ -55,8 +61,7 @@ typedef struct {
   bool host_term_closing;
   bool misplaced_class;
   bool verbatim;
-  bool interval;
-  bool interval_content;
+  uint8_t interval;
   bool branch_start;
   bool atom;
   bool boundary_atom;
@@ -273,17 +278,13 @@ static inline void end_term(Scanner *s) {
   s->term_stage = TERM_STAGE_NONE;
   s->misplaced_class = false;
 }
-static inline void end_interval(Scanner *s) {
-  s->interval = false;
-  s->interval_content = false;
-}
 static inline void set_atom(Scanner *s, bool atom) {
   s->atom = atom;
   s->branch_start = false;
 }
 static inline void regex_element(Scanner *s) {
-  if (s->interval) s->interval_content = true;
-  else if (s->bracket) s->bracket = BRACKET_BODY;
+  if (s->interval) return;
+  if (s->bracket) s->bracket = BRACKET_BODY;
   else set_atom(s, true);
 }
 static inline void read_control_escape(TSLexer *lexer, Scanner *s, Unit *u) {
@@ -388,7 +389,6 @@ static inline Unit read_unit(TSLexer *lexer, Scanner *s, bool partner) {
   if (!decoded(c)) return u;
   if (paired && c == '\\') {
     if (partner) {
-      // Appending a delimiter letter at EOF can change this pairing.
       int32_t next = peek_next(lexer);
       if (
         !next_eof(lexer) && (!host_escapable(s, next) || !escape_letter(next))
@@ -548,7 +548,7 @@ static inline bool missing(TSLexer *lexer, Scanner *s, const bool *valid) {
   if (!valid[token]) return false;
   if (!regex_mode(s)) return command_end(lexer) && marked(lexer, valid, token);
   if (s->term) end_term(s);
-  else if (s->interval) end_interval(s);
+  else if (s->interval) s->interval = INTERVAL_NONE;
   else if (s->bracket) s->bracket = BRACKET_OUTSIDE;
   else if (s->groups) s->groups--;
   return emit(lexer, valid, token);
@@ -768,7 +768,7 @@ scan_interval_start(TSLexer *lexer, Scanner *s, const bool *valid) {
     Unit u = regex_unit(lexer, &ahead);
     if (u.value == '}' && dialect_operator(u)) token = INTERVAL_EMPTY;
   }
-  s->interval_content = true;
+  s->interval = INTERVAL_FIRST;
   return marked(lexer, valid, token);
 }
 static inline bool
@@ -831,10 +831,10 @@ scan_utf8_start(TSLexer *lexer, Scanner *s, const bool *valid, int32_t lead) {
 static inline bool
 scan_interval_unit(TSLexer *lexer, Scanner *s, const bool *valid, Unit u) {
   int32_t c = u.value;
-  s->interval_content = true;
+  const bool allow_comma = s->interval == INTERVAL_FIRST;
   if (!decoded(c)) return emit(lexer, valid, regex_character(u));
   if (c == '}' && dialect_operator(u)) {
-    end_interval(s);
+    s->interval = INTERVAL_NONE;
     return emit(lexer, valid, VARIANT(u, INTERVAL_CLOSE));
   }
   if (digit(c) && !u.quoted) {
@@ -843,11 +843,13 @@ scan_interval_unit(TSLexer *lexer, Scanner *s, const bool *valid, Unit u) {
         advance_host(lexer, s);
     return emit(lexer, valid, VARIANT(u, COUNT));
   }
-  if (c == ',' && !u.quoted && valid[INTERVAL_COMMA])
+  if (c == ',' && !u.quoted && allow_comma) {
+    s->interval = INTERVAL_SECOND;
     return emit(lexer, valid, VARIANT(u, INTERVAL_COMMA));
+  }
   if (u.encoded || u.quoted || u.host_escape) {
     bool pending = (cut(lexer, u) && may_fail(s, u)) ||
-      completes_interval(u, valid[INTERVAL_COMMA], true);
+      completes_interval(u, allow_comma, true);
     return emit(
       lexer,
       valid,
@@ -861,7 +863,7 @@ scan_interval_unit(TSLexer *lexer, Scanner *s, const bool *valid, Unit u) {
     !host_boundary(lexer, s) &&
     decoded(lexer->lookahead) &&
     !digit(lexer->lookahead) &&
-    (lexer->lookahead != ',' || !valid[INTERVAL_COMMA]) &&
+    (lexer->lookahead != ',' || !allow_comma) &&
     (lexer->lookahead != '}' || !SED_EXTENDED) &&
     lexer->lookahead != '\\'
   )
@@ -1010,7 +1012,7 @@ static inline bool scan_regex_atom(
   }
   if (c == '{' && dialect_operator(u)) {
     if (s->atom || SED_EXTENDED) {
-      s->interval = true;
+      s->interval = INTERVAL_START;
       return emit(
         lexer,
         valid,
@@ -1075,7 +1077,7 @@ static inline bool scan_regex(TSLexer *lexer, Scanner *s, const bool *valid) {
   bool boundary_atom = s->boundary_atom;
   s->hyphens = 0;
   s->boundary_atom = false;
-  if (s->interval && !s->interval_content)
+  if (s->interval == INTERVAL_START)
     return scan_interval_start(lexer, s, valid);
   if (host_boundary(lexer, s)) return scan_regex_boundary(lexer, s, valid);
   if (s->term) return scan_term(lexer, s, valid);
@@ -1496,9 +1498,8 @@ static inline unsigned serialize(void *payload, char *buffer) {
   buffer[6] = (char)s->host_term;
   buffer[7] = (char)s->delimiter;
   buffer[8] = (char)(s->interval |
-    s->branch_start << 1 |
-    s->atom << 2 |
-    s->interval_content << 3 |
+    s->branch_start << 2 |
+    s->atom << 3 |
     s->verbatim << 4 |
     s->misplaced_class << 5 |
     s->boundary_atom << 6 |
@@ -1529,10 +1530,9 @@ deserialize(void *payload, const char *buffer, unsigned length) {
   s->host_bracket = (uint8_t)buffer[5];
   s->host_term = (uint8_t)buffer[6];
   s->delimiter = (uint8_t)buffer[7];
-  s->interval = flags & 1;
-  s->branch_start = flags & 2;
-  s->atom = flags & 4;
-  s->interval_content = flags & 8;
+  s->interval = flags & 3;
+  s->branch_start = flags & 4;
+  s->atom = flags & 8;
   s->verbatim = flags & 16;
   s->misplaced_class = flags & 32;
   s->boundary_atom = flags & 64;

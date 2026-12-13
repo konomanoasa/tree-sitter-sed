@@ -524,6 +524,7 @@ export default function defineGrammar(name) {
     name,
     extras: ($) => [$._blank, /[ \t]/],
     conflicts: ($) => [
+      [$._interval_body],
       [$.command_list],
       [$._zero_line_address, $._invalid_misplaced_zero_address_reason],
       [$.command, $._invalid_forbidden_address_reason],
@@ -661,7 +662,7 @@ export default function defineGrammar(name) {
           ),
         ),
       address: addressForms,
-      // Distinct symbols expose edits that move `0` between address roles in changed ranges.
+      // Separate symbols expose `0` role changes in changed ranges.
       _range_end_address: addressForms,
       _regex_only_address: ($) => $.regex_address,
       _zero_address: ($) => alias($._zero_line_address, $.line_address),
@@ -864,7 +865,7 @@ export default function defineGrammar(name) {
         ),
       comment: ($) => commentLine($, "comment", "comment_text"),
       directive: ($) => commentLine($, "directive", "directive_text"),
-      regular_expression: ($) => $.alternation,
+      regular_expression: ($) => field("body", $.alternation),
       alternation: ($) =>
         choice(
           $.regex_branch,
@@ -883,10 +884,10 @@ export default function defineGrammar(name) {
         prec.right(
           1,
           seq(
-            field("expression", $._regex_atom),
+            field("operand", $._regex_atom),
             repeat1(
               field(
-                "operator",
+                "quantifier",
                 choice(symbol($, "quantifier", "regex_operator"), $.interval),
               ),
             ),
@@ -922,7 +923,7 @@ export default function defineGrammar(name) {
       group: ($) =>
         seq(
           field("opening", symbol($, "group_open", "group_open")),
-          optional($.regular_expression),
+          optional(field("body", $.regular_expression)),
           field("closing", close($, "group_close", "group_close")),
         ),
       interval_count: ($) => prec.right(repeat1(symbol($, "count", "number"))),
@@ -953,9 +954,10 @@ export default function defineGrammar(name) {
             $._interval_nonempty,
             invalidOrIncomplete($, "empty_interval"),
           ),
-          counts("minimum"),
-          optional(
+          choice(
+            counts("count"),
             seq(
+              counts("minimum"),
               symbol($, "interval_comma", "interval_separator"),
               counts("maximum"),
             ),
@@ -997,18 +999,24 @@ export default function defineGrammar(name) {
             choice(
               seq(
                 field("start", $._range_endpoint),
-                symbol($, "range_dash", "range_operator"),
+                field("operator", symbol($, "range_dash", "range_operator")),
               ),
               seq(
                 field("start", $._pending_range_start),
-                symbol($, "pending_range_dash", "range_operator"),
+                field(
+                  "operator",
+                  symbol($, "pending_range_dash", "range_operator"),
+                ),
               ),
             ),
             end,
             repeat(
               seq(
                 choice(
-                  symbol($, "range_continuation", "range_operator"),
+                  field(
+                    "operator",
+                    symbol($, "range_continuation", "range_operator"),
+                  ),
                   invalidOrIncomplete($, "invalid_range_operator"),
                 ),
                 end,

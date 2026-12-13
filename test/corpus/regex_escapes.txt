@@ -101,7 +101,7 @@ sc\x5\c\crc
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `c`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  regex_character
 0:2  - 0:8                    character_escape `\\x5\\c\\`
@@ -126,7 +126,7 @@ sc\x5\c\\wcYc
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `c`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:8                  regex_character
 0:2  - 0:8                    character_escape `\\x5\\c\\`
@@ -153,7 +153,7 @@ s/\c\\./x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:6                  regex_character
 0:2  - 0:6                    character_escape `\\c\\\\`
@@ -180,7 +180,7 @@ s/[\c\\]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -208,7 +208,7 @@ sc\c\.cxc
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `c`
 0:2 - 0:6           regular_expression
-0:2 - 0:6             alternation
+0:2 - 0:6             body: alternation
 0:2 - 0:6               regex_branch
 0:2 - 0:4                 regex_character
 0:2 - 0:4                   escape `\\c`
@@ -235,7 +235,7 @@ s/\x5cc\./x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:7                  regex_character
 0:2  - 0:7                    character_escape `\\x5cc`
@@ -262,7 +262,7 @@ sx\c\\\\x5dxYx
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `x`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:6                  regex_character
 0:2  - 0:6                    character_escape `\\c\\\\`
@@ -289,7 +289,7 @@ st\c\\\\ttYt
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `t`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:6                  regex_character
 0:2  - 0:6                    character_escape `\\c\\\\`
@@ -317,7 +317,7 @@ s/\c\\\\
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 1:0           regular_expression
-0:2 - 1:0             alternation
+0:2 - 1:0             body: alternation
 0:2 - 1:0               regex_branch
 0:2 - 0:6                 regex_character
 0:2 - 0:6                   character_escape `\\c\\\\`
@@ -345,7 +345,7 @@ s/\c\\\c\//x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:6                  regex_character
 0:2  - 0:6                    character_escape `\\c\\\\`
@@ -373,7 +373,7 @@ s/\c\\\c\
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 1:0           regular_expression
-0:2 - 1:0             alternation
+0:2 - 1:0             body: alternation
 0:2 - 1:0               regex_branch
 0:2 - 0:6                 regex_character
 0:2 - 0:6                   character_escape `\\c\\\\`
@@ -401,7 +401,7 @@ s/\c\\\c\\/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:6                  regex_character
 0:2  - 0:6                    character_escape `\\c\\\\`
@@ -428,12 +428,12 @@ s/\cΣ*/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:7                  repetition
-0:2  - 0:6                    expression: regex_character
+0:2  - 0:6                    operand: regex_character
 0:2  - 0:6                      character_escape `\\cΣ`
-0:6  - 0:7                    operator: regex_operator `*`
+0:6  - 0:7                    quantifier: regex_operator `*`
 0:7  - 0:8            separator: delimiter `/`
 0:8  - 0:9            replacement
 0:8  - 0:9              literal `x`
@@ -456,14 +456,14 @@ Non-ASCII control argument in address
 0:0  - 0:9              regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:8                regular_expression
-0:1  - 0:8                  alternation
+0:1  - 0:8                  body: alternation
 0:1  - 0:8                    regex_branch
 0:1  - 0:2                      anchor
 0:1  - 0:2                        regex_operator `^`
 0:2  - 0:7                      repetition
-0:2  - 0:6                        expression: regex_character
+0:2  - 0:6                        operand: regex_character
 0:2  - 0:6                          character_escape `\\cΣ`
-0:6  - 0:7                        operator: regex_operator `*`
+0:6  - 0:7                        quantifier: regex_operator `*`
 0:7  - 0:8                      anchor
 0:7  - 0:8                        regex_operator `$`
 0:8  - 0:9                closing: delimiter `/`
@@ -486,7 +486,7 @@ s/[\cΣ]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -513,12 +513,12 @@ sc\x5\c\\{cxc
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `c`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:10                 repetition
-0:2  - 0:8                    expression: regex_character
+0:2  - 0:8                    operand: regex_character
 0:2  - 0:8                      character_escape `\\x5\\c\\`
-0:8  - 0:10                   operator: interval
+0:8  - 0:10                   quantifier: interval
 0:8  - 0:10                     opening: interval_open `\\{`
 0:10 - 0:10                     issue: syntax_issue
 0:10 - 0:10                       invalid_syntax
@@ -547,7 +547,7 @@ s/\c\./x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:6           regular_expression
-0:2 - 0:6             alternation
+0:2 - 0:6             body: alternation
 0:2 - 0:6               regex_branch
 0:2 - 0:5                 issue: syntax_issue
 0:2 - 0:5                   invalid_syntax
@@ -577,7 +577,7 @@ Unpaired control backslash in an address pattern
 0:0 - 0:6             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:5               regular_expression
-0:1 - 0:5                 alternation
+0:1 - 0:5                 body: alternation
 0:1 - 0:5                   regex_branch
 0:1 - 0:4                     issue: syntax_issue
 0:1 - 0:4                       invalid_syntax
@@ -605,7 +605,7 @@ s/[\c\.]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -637,7 +637,7 @@ s/[[:a\c\.:]]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:13           regular_expression
-0:2  - 0:13             alternation
+0:2  - 0:13             body: alternation
 0:2  - 0:13               regex_branch
 0:2  - 0:13                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -678,7 +678,7 @@ sc[\c\.]cxc
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `c`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -709,7 +709,7 @@ s/a{\c\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -743,7 +743,7 @@ s/\c\\
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 1:0           regular_expression
-0:2 - 1:0             alternation
+0:2 - 1:0             body: alternation
 0:2 - 1:0               regex_branch
 0:2 - 1:0                 issue: syntax_issue
 0:2 - 1:0                   invalid_syntax
@@ -771,7 +771,7 @@ s/\c\
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:5           regular_expression
-0:2 - 0:5             alternation
+0:2 - 0:5             body: alternation
 0:2 - 0:5               regex_branch
 0:2 - 0:5                 issue: syntax_issue
 0:2 - 0:5                   incomplete_syntax
@@ -800,13 +800,13 @@ s/\xce\xa3*/x/
         name: (command_name)
         opening: (delimiter)
         (regular_expression
-          (alternation
+          body: (alternation
             (regex_branch
               (repetition
-                expression: (regex_character
+                operand: (regex_character
                   (character_escape)
                   (character_escape))
-                operator: (regex_operator)))))
+                quantifier: (regex_operator)))))
         separator: (delimiter)
         (replacement
           (literal))
@@ -829,7 +829,7 @@ s/\xff/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:6           regular_expression
-0:2 - 0:6             alternation
+0:2 - 0:6             body: alternation
 0:2 - 0:6               regex_branch
 0:2 - 0:6                 regex_character
 0:2 - 0:6                   character_escape `\\xff`
@@ -854,7 +854,7 @@ s/\x00/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:6           regular_expression
-0:2 - 0:6             alternation
+0:2 - 0:6             body: alternation
 0:2 - 0:6               regex_branch
 0:2 - 0:6                 regex_character
 0:2 - 0:6                   character_escape `\\x00`
@@ -879,7 +879,7 @@ s/\c[/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:5           regular_expression
-0:2 - 0:5             alternation
+0:2 - 0:5             body: alternation
 0:2 - 0:5               regex_branch
 0:2 - 0:5                 regex_character
 0:2 - 0:5                   character_escape `\\c[`
@@ -904,7 +904,7 @@ s/\c//x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:5           regular_expression
-0:2 - 0:5             alternation
+0:2 - 0:5             body: alternation
 0:2 - 0:5               regex_branch
 0:2 - 0:5                 regex_character
 0:2 - 0:5                   character_escape `\\c/`
@@ -929,7 +929,7 @@ s/\x/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:4           regular_expression
-0:2 - 0:4             alternation
+0:2 - 0:4             body: alternation
 0:2 - 0:4               regex_branch
 0:2 - 0:4                 regex_character
 0:2 - 0:4                   escape `\\x`
@@ -954,12 +954,12 @@ s/Σ*/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:5           regular_expression
-0:2 - 0:5             alternation
+0:2 - 0:5             body: alternation
 0:2 - 0:5               regex_branch
 0:2 - 0:5                 repetition
-0:2 - 0:4                   expression: regex_character
+0:2 - 0:4                   operand: regex_character
 0:2 - 0:4                     literal `Σ`
-0:4 - 0:5                   operator: regex_operator `*`
+0:4 - 0:5                   quantifier: regex_operator `*`
 0:5 - 0:6           separator: delimiter `/`
 0:6 - 0:7           replacement
 0:6 - 0:7             literal `x`
@@ -981,13 +981,13 @@ s/\xce\xa3*/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:11                 repetition
-0:2  - 0:10                   expression: regex_character
+0:2  - 0:10                   operand: regex_character
 0:2  - 0:6                      character_escape `\\xce`
 0:6  - 0:10                     character_escape `\\xa3`
-0:10 - 0:11                   operator: regex_operator `*`
+0:10 - 0:11                   quantifier: regex_operator `*`
 0:11 - 0:12           separator: delimiter `/`
 0:12 - 0:13           replacement
 0:12 - 0:13             literal `x`
@@ -1009,16 +1009,16 @@ s/\xe0\x80\x80*/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:15           regular_expression
-0:2  - 0:15             alternation
+0:2  - 0:15             body: alternation
 0:2  - 0:15               regex_branch
 0:2  - 0:6                  regex_character
 0:2  - 0:6                    character_escape `\\xe0`
 0:6  - 0:10                 regex_character
 0:6  - 0:10                   character_escape `\\x80`
 0:10 - 0:15                 repetition
-0:10 - 0:14                   expression: regex_character
+0:10 - 0:14                   operand: regex_character
 0:10 - 0:14                     character_escape `\\x80`
-0:14 - 0:15                   operator: regex_operator `*`
+0:14 - 0:15                   quantifier: regex_operator `*`
 0:15 - 0:16           separator: delimiter `/`
 0:16 - 0:17           replacement
 0:16 - 0:17             literal `x`
@@ -1041,7 +1041,7 @@ s/\q\x\o\d/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:4                  regex_character
 0:2  - 0:4                    escape `\\q`
@@ -1074,7 +1074,7 @@ s/\x5c\\x5e/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:7                  regex_character
 0:2  - 0:7                    character_escape `\\x5c\\`
@@ -1104,7 +1104,7 @@ s/a\x5c\{/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -1133,7 +1133,7 @@ s/ /x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `\0`
@@ -1159,7 +1159,7 @@ Address escape at EOF
 0:0 - 0:3             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:3               regular_expression
-0:1 - 0:3                 alternation
+0:1 - 0:3                 body: alternation
 0:1 - 0:3                   regex_branch
 0:1 - 0:2                     regex_character
 0:1 - 0:2                       literal `a`
@@ -1188,7 +1188,7 @@ s|a\|b|x|
         name: (command_name)
         opening: (delimiter)
         (regular_expression
-          (alternation
+          body: (alternation
             (regex_branch
               (regex_character
                 (literal))
@@ -1217,7 +1217,7 @@ s|a\|b|x|
         name: (command_name)
         opening: (delimiter)
         (regular_expression
-          (alternation
+          body: (alternation
             (regex_branch
               (regex_character
                 (literal)))
@@ -1275,7 +1275,7 @@ s.\..x.
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `.`
 0:2 - 0:4           regular_expression
-0:2 - 0:4             alternation
+0:2 - 0:4             body: alternation
 0:2 - 0:4               regex_branch
 0:2 - 0:4                 wildcard
 0:2 - 0:4                   escape `\\.`
@@ -1300,7 +1300,7 @@ s$\$$x$
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `$`
 0:2 - 0:4           regular_expression
-0:2 - 0:4             alternation
+0:2 - 0:4             body: alternation
 0:2 - 0:4               regex_branch
 0:2 - 0:4                 anchor
 0:2 - 0:4                   escape `\\$`
@@ -1327,7 +1327,7 @@ b/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 1:1           regular_expression
-0:2 - 1:1             alternation
+0:2 - 1:1             body: alternation
 0:2 - 1:1               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -1358,7 +1358,7 @@ s|a\|b|x|
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `|`
 0:2 - 0:6           regular_expression
-0:2 - 0:6             alternation
+0:2 - 0:6             body: alternation
 0:2 - 0:6               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -1386,7 +1386,7 @@ s|a\|b|x|
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `|`
 0:2 - 0:6           regular_expression
-0:2 - 0:6             alternation
+0:2 - 0:6             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -1415,7 +1415,7 @@ s2\x2x2
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `2`
 0:2 - 0:4           regular_expression
-0:2 - 0:4             alternation
+0:2 - 0:4             body: alternation
 0:2 - 0:4               regex_branch
 0:2 - 0:4                 regex_character
 0:2 - 0:4                   escape `\\x`
@@ -1440,7 +1440,7 @@ sta\ttXt
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `t`
 0:2 - 0:5           regular_expression
-0:2 - 0:5             alternation
+0:2 - 0:5             body: alternation
 0:2 - 0:5               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -1467,7 +1467,7 @@ sca\cAcYc
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `c`
 0:2 - 0:6           regular_expression
-0:2 - 0:6             alternation
+0:2 - 0:6             body: alternation
 0:2 - 0:6               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -1496,7 +1496,7 @@ sc\cccxc
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `c`
 0:2 - 0:5           regular_expression
-0:2 - 0:5             alternation
+0:2 - 0:5             body: alternation
 0:2 - 0:5               regex_branch
 0:2 - 0:4                 regex_character
 0:2 - 0:4                   escape `\\c`
@@ -1524,7 +1524,7 @@ s/\x5b\
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 1:1           regular_expression
-0:2 - 1:1             alternation
+0:2 - 1:1             body: alternation
 0:2 - 1:1               regex_branch
 0:2 - 1:1                 bracket_expression
 0:2 - 0:6                   opening: character_escape `\\x5b`
@@ -1554,7 +1554,7 @@ cxc
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `c`
 0:2 - 1:0           regular_expression
-0:2 - 1:0             alternation
+0:2 - 1:0             body: alternation
 0:2 - 1:0               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -1584,7 +1584,7 @@ s5\x6\55X5p
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `5`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:7                  regex_character
 0:2  - 0:7                    character_escape `\\x6\\5`
@@ -1611,7 +1611,7 @@ s5\x\5\55X5p
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `5`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  regex_character
 0:2  - 0:8                    character_escape `\\x\\5\\5`
@@ -1638,7 +1638,7 @@ s5\d6\55X5p
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `5`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:7                  regex_character
 0:2  - 0:7                    character_escape `\\d6\\5`
@@ -1665,7 +1665,7 @@ s5\x6\65X5p
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `5`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:5                  regex_character
 0:2  - 0:5                    character_escape `\\x6`
@@ -1694,7 +1694,7 @@ s5\x\65X5p
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `5`
 0:2  - 0:6            regular_expression
-0:2  - 0:6              alternation
+0:2  - 0:6              body: alternation
 0:2  - 0:6                regex_branch
 0:2  - 0:4                  regex_character
 0:2  - 0:4                    escape `\\x`
@@ -1723,7 +1723,7 @@ s5\x\55X5p
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `5`
 0:2  - 0:6            regular_expression
-0:2  - 0:6              alternation
+0:2  - 0:6              body: alternation
 0:2  - 0:6                regex_branch
 0:2  - 0:6                  regex_character
 0:2  - 0:6                    character_escape `\\x\\5`
@@ -1750,7 +1750,7 @@ s/\x5c/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:6           regular_expression
-0:2 - 0:6             alternation
+0:2 - 0:6             body: alternation
 0:2 - 0:6               regex_branch
 0:2 - 0:6                 issue: syntax_issue
 0:2 - 0:6                   invalid_syntax
@@ -1777,7 +1777,7 @@ s/\x5e\x5ba\x5d/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:15           regular_expression
-0:2  - 0:15             alternation
+0:2  - 0:15             body: alternation
 0:2  - 0:15               regex_branch
 0:2  - 0:6                  anchor
 0:2  - 0:6                    character_escape `\\x5e`
@@ -1809,7 +1809,7 @@ s/\x5ea/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:6                  anchor
 0:2  - 0:6                    character_escape `\\x5e`
@@ -1837,7 +1837,7 @@ s/\w\W\s\S\b\B\<\>/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:18           regular_expression
-0:2  - 0:18             alternation
+0:2  - 0:18             body: alternation
 0:2  - 0:18               regex_branch
 0:2  - 0:4                  regex_character_class
 0:2  - 0:4                    regex_operator `\\w`
@@ -1878,7 +1878,7 @@ s5\o10\55X5p
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `5`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  regex_character
 0:2  - 0:8                    character_escape `\\o10\\5`

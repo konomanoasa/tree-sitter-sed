@@ -77,7 +77,7 @@ s/a
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -104,12 +104,12 @@ s/\(a\)\1/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:7                  group
 0:2  - 0:4                    opening: group_open `\\(`
-0:4  - 0:5                    regular_expression
-0:4  - 0:5                      alternation
+0:4  - 0:5                    body: regular_expression
+0:4  - 0:5                      body: alternation
 0:4  - 0:5                        regex_branch
 0:4  - 0:5                          regex_character
 0:4  - 0:5                            literal `a`
@@ -139,12 +139,12 @@ s/(a)\1/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:5                  group
 0:2  - 0:3                    opening: group_open `(`
-0:3  - 0:4                    regular_expression
-0:3  - 0:4                      alternation
+0:3  - 0:4                    body: regular_expression
+0:3  - 0:4                      body: alternation
 0:3  - 0:4                        regex_branch
 0:3  - 0:4                          regex_character
 0:3  - 0:4                            literal `a`
@@ -173,30 +173,30 @@ s/\(a\|\)\+a\{,2\}**/b/
         name: (command_name)
         opening: (delimiter)
         (regular_expression
-          (alternation
+          body: (alternation
             (regex_branch
               (repetition
-                expression: (group
+                operand: (group
                   opening: (group_open)
-                  (regular_expression
-                    (alternation
+                  body: (regular_expression
+                    body: (alternation
                       (regex_branch
                         (regex_character
                           (literal)))
                       (regex_operator)))
                   closing: (group_close))
-                operator: (regex_operator))
+                quantifier: (regex_operator))
               (repetition
-                expression: (regex_character
+                operand: (regex_character
                   (literal))
-                operator: (interval
+                quantifier: (interval
                   opening: (interval_open)
                   (interval_separator)
                   maximum: (interval_count
                     (number))
                   closing: (interval_close))
-                operator: (regex_operator)
-                operator: (regex_operator)))))
+                quantifier: (regex_operator)
+                quantifier: (regex_operator)))))
         separator: (delimiter)
         (replacement
           (literal))
@@ -218,30 +218,30 @@ s/(a|)+a{,2}**/b/
         name: (command_name)
         opening: (delimiter)
         (regular_expression
-          (alternation
+          body: (alternation
             (regex_branch
               (repetition
-                expression: (group
+                operand: (group
                   opening: (group_open)
-                  (regular_expression
-                    (alternation
+                  body: (regular_expression
+                    body: (alternation
                       (regex_branch
                         (regex_character
                           (literal)))
                       (regex_operator)))
                   closing: (group_close))
-                operator: (regex_operator))
+                quantifier: (regex_operator))
               (repetition
-                expression: (regex_character
+                operand: (regex_character
                   (literal))
-                operator: (interval
+                quantifier: (interval
                   opening: (interval_open)
                   (interval_separator)
                   maximum: (interval_count
                     (number))
                   closing: (interval_close))
-                operator: (regex_operator)
-                operator: (regex_operator)))))
+                quantifier: (regex_operator)
+                quantifier: (regex_operator)))))
         separator: (delimiter)
         (replacement
           (literal))
@@ -264,7 +264,7 @@ s/\(\)/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:6           regular_expression
-0:2 - 0:6             alternation
+0:2 - 0:6             body: alternation
 0:2 - 0:6               regex_branch
 0:2 - 0:6                 group
 0:2 - 0:4                   opening: group_open `\\(`
@@ -292,7 +292,7 @@ s/()/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:4           regular_expression
-0:2 - 0:4             alternation
+0:2 - 0:4             body: alternation
 0:2 - 0:4               regex_branch
 0:2 - 0:4                 group
 0:2 - 0:3                   opening: group_open `(`
@@ -320,21 +320,21 @@ s/\(ab\)**/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:10                 repetition
-0:2  - 0:8                    expression: group
+0:2  - 0:8                    operand: group
 0:2  - 0:4                      opening: group_open `\\(`
-0:4  - 0:6                      regular_expression
-0:4  - 0:6                        alternation
+0:4  - 0:6                      body: regular_expression
+0:4  - 0:6                        body: alternation
 0:4  - 0:6                          regex_branch
 0:4  - 0:5                            regex_character
 0:4  - 0:5                              literal `a`
 0:5  - 0:6                            regex_character
 0:5  - 0:6                              literal `b`
 0:6  - 0:8                      closing: group_close `\\)`
-0:8  - 0:9                    operator: regex_operator `*`
-0:9  - 0:10                   operator: regex_operator `*`
+0:8  - 0:9                    quantifier: regex_operator `*`
+0:9  - 0:10                   quantifier: regex_operator `*`
 0:10 - 0:11           separator: delimiter `/`
 0:11 - 0:12           replacement
 0:11 - 0:12             literal `x`
@@ -358,21 +358,21 @@ s/(ab)**/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  repetition
-0:2  - 0:6                    expression: group
+0:2  - 0:6                    operand: group
 0:2  - 0:3                      opening: group_open `(`
-0:3  - 0:5                      regular_expression
-0:3  - 0:5                        alternation
+0:3  - 0:5                      body: regular_expression
+0:3  - 0:5                        body: alternation
 0:3  - 0:5                          regex_branch
 0:3  - 0:4                            regex_character
 0:3  - 0:4                              literal `a`
 0:4  - 0:5                            regex_character
 0:4  - 0:5                              literal `b`
 0:5  - 0:6                      closing: group_close `)`
-0:6  - 0:7                    operator: regex_operator `*`
-0:7  - 0:8                    operator: regex_operator `*`
+0:6  - 0:7                    quantifier: regex_operator `*`
+0:7  - 0:8                    quantifier: regex_operator `*`
 0:8  - 0:9            separator: delimiter `/`
 0:9  - 0:10           replacement
 0:9  - 0:10             literal `x`
@@ -459,7 +459,7 @@ s/\)/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:4           regular_expression
-0:2 - 0:4             alternation
+0:2 - 0:4             body: alternation
 0:2 - 0:4               regex_branch
 0:2 - 0:4                 issue: syntax_issue
 0:2 - 0:4                   invalid_syntax
@@ -485,7 +485,7 @@ s/)/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 issue: syntax_issue
 0:2 - 0:3                   invalid_syntax
@@ -511,7 +511,7 @@ s/\x5c)/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:7                  issue: syntax_issue
 0:2  - 0:7                    invalid_syntax
@@ -537,7 +537,7 @@ s/\x29/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:6           regular_expression
-0:2 - 0:6             alternation
+0:2 - 0:6             body: alternation
 0:2 - 0:6               regex_branch
 0:2 - 0:6                 issue: syntax_issue
 0:2 - 0:6                   invalid_syntax
@@ -564,7 +564,7 @@ Encoded group closer at EOF \o51 (GNU BRE)
 0:0 - 0:5             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:5               regular_expression
-0:1 - 0:5                 alternation
+0:1 - 0:5                 body: alternation
 0:1 - 0:5                   regex_branch
 0:1 - 0:5                     regex_character
 0:1 - 0:5                       character_escape `\\o51`
@@ -591,7 +591,7 @@ Encoded group closer at EOF \o51 (GNU ERE)
 0:0 - 0:5             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:5               regular_expression
-0:1 - 0:5                 alternation
+0:1 - 0:5                 body: alternation
 0:1 - 0:5                   regex_branch
 0:1 - 0:5                     issue: syntax_issue
 0:1 - 0:5                       incomplete_syntax
@@ -620,7 +620,7 @@ Encoded group closer at EOF \x29 (GNU BRE)
 0:0 - 0:5             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:5               regular_expression
-0:1 - 0:5                 alternation
+0:1 - 0:5                 body: alternation
 0:1 - 0:5                   regex_branch
 0:1 - 0:5                     regex_character
 0:1 - 0:5                       character_escape `\\x29`
@@ -647,7 +647,7 @@ Encoded group closer at EOF \x29 (GNU ERE)
 0:0 - 0:5             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:5               regular_expression
-0:1 - 0:5                 alternation
+0:1 - 0:5                 body: alternation
 0:1 - 0:5                   regex_branch
 0:1 - 0:5                     issue: syntax_issue
 0:1 - 0:5                       invalid_syntax
@@ -676,7 +676,7 @@ s/\|a\|\|/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:4                regex_operator `\\|`
 0:4  - 0:5                regex_branch
 0:4  - 0:5                  regex_character
@@ -706,7 +706,7 @@ s/|a||/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:6           regular_expression
-0:2 - 0:6             alternation
+0:2 - 0:6             body: alternation
 0:2 - 0:3               regex_operator `|`
 0:3 - 0:4               regex_branch
 0:3 - 0:4                 regex_character
@@ -735,7 +735,7 @@ s/*/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 issue: syntax_issue
 0:2 - 0:3                   invalid_syntax
@@ -761,7 +761,7 @@ s/\x2a/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:6           regular_expression
-0:2 - 0:6             alternation
+0:2 - 0:6             body: alternation
 0:2 - 0:6               regex_branch
 0:2 - 0:6                 issue: syntax_issue
 0:2 - 0:6                   invalid_syntax
@@ -788,12 +788,12 @@ Missing group closer at address delimiter (GNU BRE)
 0:0 - 0:5             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:4               regular_expression
-0:1 - 0:4                 alternation
+0:1 - 0:4                 body: alternation
 0:1 - 0:4                   regex_branch
 0:1 - 0:4                     group
 0:1 - 0:3                       opening: group_open `\\(`
-0:3 - 0:4                       regular_expression
-0:3 - 0:4                         alternation
+0:3 - 0:4                       body: regular_expression
+0:3 - 0:4                         body: alternation
 0:3 - 0:4                           regex_branch
 0:3 - 0:4                             regex_character
 0:3 - 0:4                               literal `a`
@@ -820,12 +820,12 @@ Missing group closer at address delimiter (GNU ERE)
 0:0 - 0:4             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:3               regular_expression
-0:1 - 0:3                 alternation
+0:1 - 0:3                 body: alternation
 0:1 - 0:3                   regex_branch
 0:1 - 0:3                     group
 0:1 - 0:2                       opening: group_open `(`
-0:2 - 0:3                       regular_expression
-0:2 - 0:3                         alternation
+0:2 - 0:3                       body: regular_expression
+0:2 - 0:3                         body: alternation
 0:2 - 0:3                           regex_branch
 0:2 - 0:3                             regex_character
 0:2 - 0:3                               literal `a`

@@ -14,12 +14,12 @@ s/a\{,\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:8                    operator: interval
+0:3  - 0:8                    quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
 0:5  - 0:6                      interval_separator `,`
 0:6  - 0:8                      closing: interval_close `\\}`
@@ -46,12 +46,12 @@ s/a{,}/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:6           regular_expression
-0:2 - 0:6             alternation
+0:2 - 0:6             body: alternation
 0:2 - 0:6               regex_branch
 0:2 - 0:6                 repetition
-0:2 - 0:3                   expression: regex_character
+0:2 - 0:3                   operand: regex_character
 0:2 - 0:3                     literal `a`
-0:3 - 0:6                   operator: interval
+0:3 - 0:6                   quantifier: interval
 0:3 - 0:4                     opening: interval_open `{`
 0:4 - 0:5                     interval_separator `,`
 0:5 - 0:6                     closing: interval_close `}`
@@ -78,12 +78,12 @@ s/a\{,2\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:9                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:9                    operator: interval
+0:3  - 0:9                    quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
 0:5  - 0:6                      interval_separator `,`
 0:6  - 0:7                      maximum: interval_count
@@ -112,12 +112,12 @@ s/a{,2}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:7                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:7                    operator: interval
+0:3  - 0:7                    quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
 0:4  - 0:5                      interval_separator `,`
 0:5  - 0:6                      maximum: interval_count
@@ -145,12 +145,12 @@ s/a\{,2\}/b/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:9                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:9                    operator: interval
+0:3  - 0:9                    quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
 0:5  - 0:6                      interval_separator `,`
 0:6  - 0:7                      maximum: interval_count
@@ -176,12 +176,12 @@ s/a{,2}/b/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:7                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:7                    operator: interval
+0:3  - 0:7                    quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
 0:4  - 0:5                      interval_separator `,`
 0:5  - 0:6                      maximum: interval_count
@@ -207,7 +207,7 @@ s/\b\{/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:6           regular_expression
-0:2 - 0:6             alternation
+0:2 - 0:6             body: alternation
 0:2 - 0:6               regex_branch
 0:2 - 0:4                 word_boundary
 0:2 - 0:4                   regex_operator `\\b`
@@ -233,7 +233,7 @@ s/a\|\b\{/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:3                regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -263,7 +263,7 @@ s/a\b\{1\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -295,7 +295,7 @@ s/a\b\{,\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -327,7 +327,7 @@ s/a\b\{\x31\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:13           regular_expression
-0:2  - 0:13             alternation
+0:2  - 0:13             body: alternation
 0:2  - 0:13               regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -359,12 +359,12 @@ s/\(\b\{\)/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:10                 group
 0:2  - 0:4                    opening: group_open `\\(`
-0:4  - 0:8                    regular_expression
-0:4  - 0:8                      alternation
+0:4  - 0:8                    body: regular_expression
+0:4  - 0:8                      body: alternation
 0:4  - 0:8                        regex_branch
 0:4  - 0:6                          word_boundary
 0:4  - 0:6                            regex_operator `\\b`
@@ -391,18 +391,18 @@ s/a\{b2\}/x/
         name: (command_name)
         opening: (delimiter)
         (regular_expression
-          (alternation
+          body: (alternation
             (regex_branch
               (repetition
-                expression: (regex_character
+                operand: (regex_character
                   (literal))
-                operator: (interval
+                quantifier: (interval
                   opening: (interval_open)
                   issue: (syntax_issue
                     (invalid_syntax
                       (invalid_interval_character
                         (literal))))
-                  minimum: (interval_count
+                  count: (interval_count
                     (number))
                   closing: (interval_close))))))
         separator: (delimiter)
@@ -426,18 +426,18 @@ s/a{b2}/x/
         name: (command_name)
         opening: (delimiter)
         (regular_expression
-          (alternation
+          body: (alternation
             (regex_branch
               (repetition
-                expression: (regex_character
+                operand: (regex_character
                   (literal))
-                operator: (interval
+                quantifier: (interval
                   opening: (interval_open)
                   issue: (syntax_issue
                     (invalid_syntax
                       (invalid_interval_character
                         (literal))))
-                  minimum: (interval_count
+                  count: (interval_count
                     (number))
                   closing: (interval_close))))))
         separator: (delimiter)
@@ -533,14 +533,14 @@ s/a\{1\n\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:10                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:10                   operator: interval
+0:3  - 0:10                   quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
-0:5  - 0:6                      minimum: interval_count
+0:5  - 0:6                      count: interval_count
 0:5  - 0:6                        number `1`
 0:6  - 0:8                      issue: syntax_issue
 0:6  - 0:8                        invalid_syntax
@@ -567,14 +567,14 @@ s/a{1\n}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:8                    operator: interval
+0:3  - 0:8                    quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
-0:4  - 0:5                      minimum: interval_count
+0:4  - 0:5                      count: interval_count
 0:4  - 0:5                        number `1`
 0:5  - 0:7                      issue: syntax_issue
 0:5  - 0:7                        invalid_syntax
@@ -601,14 +601,14 @@ s/a\{1\q\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:10                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:10                   operator: interval
+0:3  - 0:10                   quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
-0:5  - 0:6                      minimum: interval_count
+0:5  - 0:6                      count: interval_count
 0:5  - 0:6                        number `1`
 0:6  - 0:8                      issue: syntax_issue
 0:6  - 0:8                        invalid_syntax
@@ -635,14 +635,14 @@ s/a{1\q}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:8                    operator: interval
+0:3  - 0:8                    quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
-0:4  - 0:5                      minimum: interval_count
+0:4  - 0:5                      count: interval_count
 0:4  - 0:5                        number `1`
 0:5  - 0:7                      issue: syntax_issue
 0:5  - 0:7                        invalid_syntax
@@ -669,14 +669,14 @@ s/a\{1\x61\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:12           regular_expression
-0:2  - 0:12             alternation
+0:2  - 0:12             body: alternation
 0:2  - 0:12               regex_branch
 0:2  - 0:12                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:12                   operator: interval
+0:3  - 0:12                   quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
-0:5  - 0:6                      minimum: interval_count
+0:5  - 0:6                      count: interval_count
 0:5  - 0:6                        number `1`
 0:6  - 0:10                     issue: syntax_issue
 0:6  - 0:10                       invalid_syntax
@@ -703,14 +703,14 @@ s/a{1\x61}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:10                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:10                   operator: interval
+0:3  - 0:10                   quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
-0:4  - 0:5                      minimum: interval_count
+0:4  - 0:5                      count: interval_count
 0:4  - 0:5                        number `1`
 0:5  - 0:9                      issue: syntax_issue
 0:5  - 0:9                        invalid_syntax
@@ -737,14 +737,14 @@ s/a\{1x\n\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:11                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:11                   operator: interval
+0:3  - 0:11                   quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
-0:5  - 0:6                      minimum: interval_count
+0:5  - 0:6                      count: interval_count
 0:5  - 0:6                        number `1`
 0:6  - 0:9                      issue: syntax_issue
 0:6  - 0:9                        invalid_syntax
@@ -772,14 +772,14 @@ s/a{1x\n}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:9                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:9                    operator: interval
+0:3  - 0:9                    quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
-0:4  - 0:5                      minimum: interval_count
+0:4  - 0:5                      count: interval_count
 0:4  - 0:5                        number `1`
 0:5  - 0:8                      issue: syntax_issue
 0:5  - 0:8                        invalid_syntax
@@ -807,18 +807,18 @@ s/a\{b2\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:9                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:9                    operator: interval
+0:3  - 0:9                    quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
 0:5  - 0:6                      issue: syntax_issue
 0:5  - 0:6                        invalid_syntax
 0:5  - 0:6                          invalid_interval_character
 0:5  - 0:6                            literal `b`
-0:6  - 0:7                      minimum: interval_count
+0:6  - 0:7                      count: interval_count
 0:6  - 0:7                        number `2`
 0:7  - 0:9                      closing: interval_close `\\}`
 0:9  - 0:10           separator: delimiter `/`
@@ -841,18 +841,18 @@ s/a{b2}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:7                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:7                    operator: interval
+0:3  - 0:7                    quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
 0:4  - 0:5                      issue: syntax_issue
 0:4  - 0:5                        invalid_syntax
 0:4  - 0:5                          invalid_interval_character
 0:4  - 0:5                            literal `b`
-0:5  - 0:6                      minimum: interval_count
+0:5  - 0:6                      count: interval_count
 0:5  - 0:6                        number `2`
 0:6  - 0:7                      closing: interval_close `}`
 0:7  - 0:8            separator: delimiter `/`
@@ -875,18 +875,18 @@ s/a\{\q2\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:10                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:10                   operator: interval
+0:3  - 0:10                   quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
 0:5  - 0:7                      issue: syntax_issue
 0:5  - 0:7                        invalid_syntax
 0:5  - 0:7                          invalid_interval_character
 0:5  - 0:7                            escape `\\q`
-0:7  - 0:8                      minimum: interval_count
+0:7  - 0:8                      count: interval_count
 0:7  - 0:8                        number `2`
 0:8  - 0:10                     closing: interval_close `\\}`
 0:10 - 0:11           separator: delimiter `/`
@@ -909,18 +909,18 @@ s/a{\q2}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:8                    operator: interval
+0:3  - 0:8                    quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
 0:4  - 0:6                      issue: syntax_issue
 0:4  - 0:6                        invalid_syntax
 0:4  - 0:6                          invalid_interval_character
 0:4  - 0:6                            escape `\\q`
-0:6  - 0:7                      minimum: interval_count
+0:6  - 0:7                      count: interval_count
 0:6  - 0:7                        number `2`
 0:7  - 0:8                      closing: interval_close `}`
 0:8  - 0:9            separator: delimiter `/`
@@ -943,20 +943,20 @@ s/a\{1b2\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:10                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:10                   operator: interval
+0:3  - 0:10                   quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
-0:5  - 0:6                      minimum: interval_count
+0:5  - 0:6                      count: interval_count
 0:5  - 0:6                        number `1`
 0:6  - 0:7                      issue: syntax_issue
 0:6  - 0:7                        invalid_syntax
 0:6  - 0:7                          invalid_interval_character
 0:6  - 0:7                            literal `b`
-0:7  - 0:8                      minimum: interval_count
+0:7  - 0:8                      count: interval_count
 0:7  - 0:8                        number `2`
 0:8  - 0:10                     closing: interval_close `\\}`
 0:10 - 0:11           separator: delimiter `/`
@@ -979,20 +979,20 @@ s/a{1b2}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:8                    operator: interval
+0:3  - 0:8                    quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
-0:4  - 0:5                      minimum: interval_count
+0:4  - 0:5                      count: interval_count
 0:4  - 0:5                        number `1`
 0:5  - 0:6                      issue: syntax_issue
 0:5  - 0:6                        invalid_syntax
 0:5  - 0:6                          invalid_interval_character
 0:5  - 0:6                            literal `b`
-0:6  - 0:7                      minimum: interval_count
+0:6  - 0:7                      count: interval_count
 0:6  - 0:7                        number `2`
 0:7  - 0:8                      closing: interval_close `}`
 0:8  - 0:9            separator: delimiter `/`
@@ -1015,20 +1015,20 @@ s/a\{1\q2\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:11                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:11                   operator: interval
+0:3  - 0:11                   quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
-0:5  - 0:6                      minimum: interval_count
+0:5  - 0:6                      count: interval_count
 0:5  - 0:6                        number `1`
 0:6  - 0:8                      issue: syntax_issue
 0:6  - 0:8                        invalid_syntax
 0:6  - 0:8                          invalid_interval_character
 0:6  - 0:8                            escape `\\q`
-0:8  - 0:9                      minimum: interval_count
+0:8  - 0:9                      count: interval_count
 0:8  - 0:9                        number `2`
 0:9  - 0:11                     closing: interval_close `\\}`
 0:11 - 0:12           separator: delimiter `/`
@@ -1051,20 +1051,20 @@ s/a{1\q2}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:9                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:9                    operator: interval
+0:3  - 0:9                    quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
-0:4  - 0:5                      minimum: interval_count
+0:4  - 0:5                      count: interval_count
 0:4  - 0:5                        number `1`
 0:5  - 0:7                      issue: syntax_issue
 0:5  - 0:7                        invalid_syntax
 0:5  - 0:7                          invalid_interval_character
 0:5  - 0:7                            escape `\\q`
-0:7  - 0:8                      minimum: interval_count
+0:7  - 0:8                      count: interval_count
 0:7  - 0:8                        number `2`
 0:8  - 0:9                      closing: interval_close `}`
 0:9  - 0:10           separator: delimiter `/`
@@ -1087,12 +1087,12 @@ s/a\{b2,c34d5\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:15           regular_expression
-0:2  - 0:15             alternation
+0:2  - 0:15             body: alternation
 0:2  - 0:15               regex_branch
 0:2  - 0:15                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:15                   operator: interval
+0:3  - 0:15                   quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
 0:5  - 0:6                      issue: syntax_issue
 0:5  - 0:6                        invalid_syntax
@@ -1134,12 +1134,12 @@ s/a{b2,c34d5}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:13           regular_expression
-0:2  - 0:13             alternation
+0:2  - 0:13             body: alternation
 0:2  - 0:13               regex_branch
 0:2  - 0:13                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:13                   operator: interval
+0:3  - 0:13                   quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
 0:4  - 0:5                      issue: syntax_issue
 0:4  - 0:5                        invalid_syntax
@@ -1181,12 +1181,12 @@ s/a\{1,\q23\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:13           regular_expression
-0:2  - 0:13             alternation
+0:2  - 0:13             body: alternation
 0:2  - 0:13               regex_branch
 0:2  - 0:13                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:13                   operator: interval
+0:3  - 0:13                   quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
 0:5  - 0:6                      minimum: interval_count
 0:5  - 0:6                        number `1`
@@ -1218,12 +1218,12 @@ s/a{1,\q23}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:11                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:11                   operator: interval
+0:3  - 0:11                   quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
 0:4  - 0:5                      minimum: interval_count
 0:4  - 0:5                        number `1`
@@ -1255,24 +1255,24 @@ s/a\{ab12cd34\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:15           regular_expression
-0:2  - 0:15             alternation
+0:2  - 0:15             body: alternation
 0:2  - 0:15               regex_branch
 0:2  - 0:15                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:15                   operator: interval
+0:3  - 0:15                   quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
 0:5  - 0:7                      issue: syntax_issue
 0:5  - 0:7                        invalid_syntax
 0:5  - 0:7                          invalid_interval_character
 0:5  - 0:7                            literal `ab`
-0:7  - 0:9                      minimum: interval_count
+0:7  - 0:9                      count: interval_count
 0:7  - 0:9                        number `12`
 0:9  - 0:11                     issue: syntax_issue
 0:9  - 0:11                       invalid_syntax
 0:9  - 0:11                         invalid_interval_character
 0:9  - 0:11                           literal `cd`
-0:11 - 0:13                     minimum: interval_count
+0:11 - 0:13                     count: interval_count
 0:11 - 0:13                       number `34`
 0:13 - 0:15                     closing: interval_close `\\}`
 0:15 - 0:16           separator: delimiter `/`
@@ -1295,24 +1295,24 @@ s/a{ab12cd34}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:13           regular_expression
-0:2  - 0:13             alternation
+0:2  - 0:13             body: alternation
 0:2  - 0:13               regex_branch
 0:2  - 0:13                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:13                   operator: interval
+0:3  - 0:13                   quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
 0:4  - 0:6                      issue: syntax_issue
 0:4  - 0:6                        invalid_syntax
 0:4  - 0:6                          invalid_interval_character
 0:4  - 0:6                            literal `ab`
-0:6  - 0:8                      minimum: interval_count
+0:6  - 0:8                      count: interval_count
 0:6  - 0:8                        number `12`
 0:8  - 0:10                     issue: syntax_issue
 0:8  - 0:10                       invalid_syntax
 0:8  - 0:10                         invalid_interval_character
 0:8  - 0:10                           literal `cd`
-0:10 - 0:12                     minimum: interval_count
+0:10 - 0:12                     count: interval_count
 0:10 - 0:12                       number `34`
 0:12 - 0:13                     closing: interval_close `}`
 0:13 - 0:14           separator: delimiter `/`
@@ -1335,12 +1335,12 @@ s/a\{\}/b/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:7                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:7                    operator: interval
+0:3  - 0:7                    quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
 0:5  - 0:5                      issue: syntax_issue
 0:5  - 0:5                        invalid_syntax
@@ -1366,12 +1366,12 @@ s/a{}/b/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:5           regular_expression
-0:2 - 0:5             alternation
+0:2 - 0:5             body: alternation
 0:2 - 0:5               regex_branch
 0:2 - 0:5                 repetition
-0:2 - 0:3                   expression: regex_character
+0:2 - 0:3                   operand: regex_character
 0:2 - 0:3                     literal `a`
-0:3 - 0:5                   operator: interval
+0:3 - 0:5                   quantifier: interval
 0:3 - 0:4                     opening: interval_open `{`
 0:4 - 0:4                     issue: syntax_issue
 0:4 - 0:4                       invalid_syntax
@@ -1397,12 +1397,12 @@ s/a\{2,x\}/b/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:10                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:10                   operator: interval
+0:3  - 0:10                   quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
 0:5  - 0:6                      minimum: interval_count
 0:5  - 0:6                        number `2`
@@ -1432,12 +1432,12 @@ s/a{2,x}/b/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:8                    operator: interval
+0:3  - 0:8                    quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
 0:4  - 0:5                      minimum: interval_count
 0:4  - 0:5                        number `2`
@@ -1467,12 +1467,12 @@ s/a\{\2\}/b/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:9                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:9                    operator: interval
+0:3  - 0:9                    quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
 0:5  - 0:7                      issue: syntax_issue
 0:5  - 0:7                        invalid_syntax
@@ -1499,12 +1499,12 @@ s/a{\2}/b/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:7                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:7                    operator: interval
+0:3  - 0:7                    quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
 0:4  - 0:6                      issue: syntax_issue
 0:4  - 0:6                        invalid_syntax
@@ -1531,20 +1531,20 @@ s/a\{1\,2\}/b/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:11                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:11                   operator: interval
+0:3  - 0:11                   quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
-0:5  - 0:6                      minimum: interval_count
+0:5  - 0:6                      count: interval_count
 0:5  - 0:6                        number `1`
 0:6  - 0:8                      issue: syntax_issue
 0:6  - 0:8                        invalid_syntax
 0:6  - 0:8                          invalid_interval_character
 0:6  - 0:8                            escape `\\,`
-0:8  - 0:9                      minimum: interval_count
+0:8  - 0:9                      count: interval_count
 0:8  - 0:9                        number `2`
 0:9  - 0:11                     closing: interval_close `\\}`
 0:11 - 0:12           separator: delimiter `/`
@@ -1567,20 +1567,20 @@ s/a{1\,2}/b/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:9                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:9                    operator: interval
+0:3  - 0:9                    quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
-0:4  - 0:5                      minimum: interval_count
+0:4  - 0:5                      count: interval_count
 0:4  - 0:5                        number `1`
 0:5  - 0:7                      issue: syntax_issue
 0:5  - 0:7                        invalid_syntax
 0:5  - 0:7                          invalid_interval_character
 0:5  - 0:7                            escape `\\,`
-0:7  - 0:8                      minimum: interval_count
+0:7  - 0:8                      count: interval_count
 0:7  - 0:8                        number `2`
 0:8  - 0:9                      closing: interval_close `}`
 0:9  - 0:10           separator: delimiter `/`
@@ -1603,12 +1603,12 @@ s/a\{a}c\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:10                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:10                   operator: interval
+0:3  - 0:10                   quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
 0:5  - 0:8                      issue: syntax_issue
 0:5  - 0:8                        invalid_syntax
@@ -1635,12 +1635,12 @@ s/a\{1,2x,y\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:13           regular_expression
-0:2  - 0:13             alternation
+0:2  - 0:13             body: alternation
 0:2  - 0:13               regex_branch
 0:2  - 0:13                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:13                   operator: interval
+0:3  - 0:13                   quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
 0:5  - 0:6                      minimum: interval_count
 0:5  - 0:6                        number `1`
@@ -1672,12 +1672,12 @@ s/a{1,2x,y}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:11                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:11                   operator: interval
+0:3  - 0:11                   quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
 0:4  - 0:5                      minimum: interval_count
 0:4  - 0:5                        number `1`
@@ -1709,18 +1709,18 @@ s1a\{[211]\}1x1
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `1`
 0:2  - 0:12           regular_expression
-0:2  - 0:12             alternation
+0:2  - 0:12             body: alternation
 0:2  - 0:12               regex_branch
 0:2  - 0:12                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:12                   operator: interval
+0:3  - 0:12                   quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
 0:5  - 0:6                      issue: syntax_issue
 0:5  - 0:6                        invalid_syntax
 0:5  - 0:6                          invalid_interval_character
 0:5  - 0:6                            literal `[`
-0:6  - 0:9                      minimum: interval_count
+0:6  - 0:9                      count: interval_count
 0:6  - 0:9                        number `211`
 0:9  - 0:10                     issue: syntax_issue
 0:9  - 0:10                       invalid_syntax
@@ -1747,18 +1747,18 @@ s1a{[211]}1x1
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `1`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:10                 repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:10                   operator: interval
+0:3  - 0:10                   quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
 0:4  - 0:5                      issue: syntax_issue
 0:4  - 0:5                        invalid_syntax
 0:4  - 0:5                          invalid_interval_character
 0:4  - 0:5                            literal `[`
-0:5  - 0:8                      minimum: interval_count
+0:5  - 0:8                      count: interval_count
 0:5  - 0:8                        number `211`
 0:8  - 0:9                      issue: syntax_issue
 0:8  - 0:9                        invalid_syntax
@@ -1785,7 +1785,7 @@ s/a\b\{/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -1816,7 +1816,7 @@ s/a\B\{x\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -1851,7 +1851,7 @@ s/a\<\{\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -1884,7 +1884,7 @@ s/a\>\{1,2,3\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:14           regular_expression
-0:2  - 0:14             alternation
+0:2  - 0:14             body: alternation
 0:2  - 0:14               regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -1927,7 +1927,7 @@ s/a\`\{/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -1958,7 +1958,7 @@ s/a\'\{/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -1989,7 +1989,7 @@ s/a\b\B\{/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -2022,12 +2022,12 @@ s/\(a\)\b\{/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:7                  group
 0:2  - 0:4                    opening: group_open `\\(`
-0:4  - 0:5                    regular_expression
-0:4  - 0:5                      alternation
+0:4  - 0:5                    body: regular_expression
+0:4  - 0:5                      body: alternation
 0:4  - 0:5                        regex_branch
 0:4  - 0:5                          regex_character
 0:4  - 0:5                            literal `a`
@@ -2059,7 +2059,7 @@ s/a\b\{\c\
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -2096,7 +2096,7 @@ s/a\b\{\c\\
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -2131,7 +2131,7 @@ sca\b\{\d92\
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `c`
 0:2  - 0:12           regular_expression
-0:2  - 0:12             alternation
+0:2  - 0:12             body: alternation
 0:2  - 0:12               regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -2167,7 +2167,7 @@ s/a\b\{\d9
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -2202,7 +2202,7 @@ s2a\b\{\d9\
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `2`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -2240,14 +2240,14 @@ s/{2}/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:5           regular_expression
-0:2 - 0:5             alternation
+0:2 - 0:5             body: alternation
 0:2 - 0:5               regex_branch
 0:2 - 0:5                 interval
 0:2 - 0:3                   issue: syntax_issue
 0:2 - 0:3                     invalid_syntax
 0:2 - 0:3                       invalid_regex_operator
 0:2 - 0:3                         interval_open `{`
-0:3 - 0:4                   minimum: interval_count
+0:3 - 0:4                   count: interval_count
 0:3 - 0:4                     number `2`
 0:4 - 0:5                   closing: interval_close `}`
 0:5 - 0:6           separator: delimiter `/`
@@ -2270,14 +2270,14 @@ s/\x7b2}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  interval
 0:2  - 0:6                    issue: syntax_issue
 0:2  - 0:6                      invalid_syntax
 0:2  - 0:6                        invalid_regex_operator
 0:2  - 0:6                          character_escape `\\x7b`
-0:6  - 0:7                    minimum: interval_count
+0:6  - 0:7                    count: interval_count
 0:6  - 0:7                      number `2`
 0:7  - 0:8                    closing: interval_close `}`
 0:8  - 0:9            separator: delimiter `/`
@@ -2300,12 +2300,12 @@ sDa{\x7\DDXD
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `D`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:9                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:9                    operator: interval
+0:3  - 0:9                    quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
 0:4  - 0:4                      issue: syntax_issue
 0:4  - 0:4                        invalid_syntax
@@ -2331,14 +2331,14 @@ s/a\x5c\{/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
 0:3  - 0:9                  repetition
-0:3  - 0:8                    expression: regex_character
+0:3  - 0:8                    operand: regex_character
 0:3  - 0:8                      character_escape `\\x5c\\`
-0:8  - 0:9                    operator: interval
+0:8  - 0:9                    quantifier: interval
 0:8  - 0:9                      opening: interval_open `{`
 0:9  - 0:9                      issue: syntax_issue
 0:9  - 0:9                        invalid_syntax
@@ -2366,12 +2366,12 @@ s/a{\c\}/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:8                    operator: interval
+0:3  - 0:8                    quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
 0:4  - 0:7                      issue: syntax_issue
 0:4  - 0:7                        invalid_syntax
@@ -2399,12 +2399,12 @@ Interval escape at EOF (GNU BRE)
 0:0 - 0:5             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:5               regular_expression
-0:1 - 0:5                 alternation
+0:1 - 0:5                 body: alternation
 0:1 - 0:5                   regex_branch
 0:1 - 0:5                     repetition
-0:1 - 0:2                       expression: regex_character
+0:1 - 0:2                       operand: regex_character
 0:1 - 0:2                         literal `a`
-0:2 - 0:5                       operator: interval
+0:2 - 0:5                       quantifier: interval
 0:2 - 0:4                         opening: interval_open `\\{`
 0:4 - 0:5                         issue: syntax_issue
 0:4 - 0:5                           incomplete_syntax
@@ -2435,12 +2435,12 @@ Interval escape at EOF (GNU ERE)
 0:0 - 0:4             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:4               regular_expression
-0:1 - 0:4                 alternation
+0:1 - 0:4                 body: alternation
 0:1 - 0:4                   regex_branch
 0:1 - 0:4                     repetition
-0:1 - 0:2                       expression: regex_character
+0:1 - 0:2                       operand: regex_character
 0:1 - 0:2                         literal `a`
-0:2 - 0:4                       operator: interval
+0:2 - 0:4                       quantifier: interval
 0:2 - 0:3                         opening: interval_open `{`
 0:3 - 0:4                         issue: syntax_issue
 0:3 - 0:4                           incomplete_syntax
@@ -2470,12 +2470,12 @@ s/a\{\x5c/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:9                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:9                    operator: interval
+0:3  - 0:9                    quantifier: interval
 0:3  - 0:5                      opening: interval_open `\\{`
 0:5  - 0:9                      issue: syntax_issue
 0:5  - 0:9                        invalid_syntax
@@ -2503,12 +2503,12 @@ s/a{\x5c/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  repetition
-0:2  - 0:3                    expression: regex_character
+0:2  - 0:3                    operand: regex_character
 0:2  - 0:3                      literal `a`
-0:3  - 0:8                    operator: interval
+0:3  - 0:8                    quantifier: interval
 0:3  - 0:4                      opening: interval_open `{`
 0:4  - 0:8                      issue: syntax_issue
 0:4  - 0:8                        invalid_syntax
@@ -2537,14 +2537,14 @@ Incomplete numeric escape in interval "\\x" (GNU BRE)
 0:0 - 0:7             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:7               regular_expression
-0:1 - 0:7                 alternation
+0:1 - 0:7                 body: alternation
 0:1 - 0:7                   regex_branch
 0:1 - 0:7                     repetition
-0:1 - 0:2                       expression: regex_character
+0:1 - 0:2                       operand: regex_character
 0:1 - 0:2                         literal `a`
-0:2 - 0:7                       operator: interval
+0:2 - 0:7                       quantifier: interval
 0:2 - 0:4                         opening: interval_open `\\{`
-0:4 - 0:5                         minimum: interval_count
+0:4 - 0:5                         count: interval_count
 0:4 - 0:5                           number `1`
 0:5 - 0:7                         issue: syntax_issue
 0:5 - 0:7                           incomplete_syntax
@@ -2576,14 +2576,14 @@ Incomplete numeric escape in interval "\\x" (GNU ERE)
 0:0 - 0:6             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:6               regular_expression
-0:1 - 0:6                 alternation
+0:1 - 0:6                 body: alternation
 0:1 - 0:6                   regex_branch
 0:1 - 0:6                     repetition
-0:1 - 0:2                       expression: regex_character
+0:1 - 0:2                       operand: regex_character
 0:1 - 0:2                         literal `a`
-0:2 - 0:6                       operator: interval
+0:2 - 0:6                       quantifier: interval
 0:2 - 0:3                         opening: interval_open `{`
-0:3 - 0:4                         minimum: interval_count
+0:3 - 0:4                         count: interval_count
 0:3 - 0:4                           number `1`
 0:4 - 0:6                         issue: syntax_issue
 0:4 - 0:6                           incomplete_syntax
@@ -2615,14 +2615,14 @@ Incomplete numeric escape in interval "\\x4" (GNU BRE)
 0:0 - 0:8             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:8               regular_expression
-0:1 - 0:8                 alternation
+0:1 - 0:8                 body: alternation
 0:1 - 0:8                   regex_branch
 0:1 - 0:8                     repetition
-0:1 - 0:2                       expression: regex_character
+0:1 - 0:2                       operand: regex_character
 0:1 - 0:2                         literal `a`
-0:2 - 0:8                       operator: interval
+0:2 - 0:8                       quantifier: interval
 0:2 - 0:4                         opening: interval_open `\\{`
-0:4 - 0:5                         minimum: interval_count
+0:4 - 0:5                         count: interval_count
 0:4 - 0:5                           number `1`
 0:5 - 0:8                         issue: syntax_issue
 0:5 - 0:8                           invalid_syntax
@@ -2654,14 +2654,14 @@ Incomplete numeric escape in interval "\\x4" (GNU ERE)
 0:0 - 0:7             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:7               regular_expression
-0:1 - 0:7                 alternation
+0:1 - 0:7                 body: alternation
 0:1 - 0:7                   regex_branch
 0:1 - 0:7                     repetition
-0:1 - 0:2                       expression: regex_character
+0:1 - 0:2                       operand: regex_character
 0:1 - 0:2                         literal `a`
-0:2 - 0:7                       operator: interval
+0:2 - 0:7                       quantifier: interval
 0:2 - 0:3                         opening: interval_open `{`
-0:3 - 0:4                         minimum: interval_count
+0:3 - 0:4                         count: interval_count
 0:3 - 0:4                           number `1`
 0:4 - 0:7                         issue: syntax_issue
 0:4 - 0:7                           invalid_syntax
@@ -2692,7 +2692,7 @@ s/a\b\{
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:7           regular_expression
-0:2 - 0:7             alternation
+0:2 - 0:7             body: alternation
 0:2 - 0:7               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -2724,7 +2724,7 @@ s/a\b\{\c\p\}/x/
         name: (command_name)
         opening: (delimiter)
         (regular_expression
-          (alternation
+          body: (alternation
             (regex_branch
               (regex_character
                 (literal))
@@ -2762,7 +2762,7 @@ s/a\b\{\c\1\}/x/
         name: (command_name)
         opening: (delimiter)
         (regular_expression
-          (alternation
+          body: (alternation
             (regex_branch
               (regex_character
                 (literal))
@@ -2798,14 +2798,14 @@ s/a{1\x5
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:8           regular_expression
-0:2 - 0:8             alternation
+0:2 - 0:8             body: alternation
 0:2 - 0:8               regex_branch
 0:2 - 0:8                 repetition
-0:2 - 0:3                   expression: regex_character
+0:2 - 0:3                   operand: regex_character
 0:2 - 0:3                     literal `a`
-0:3 - 0:8                   operator: interval
+0:3 - 0:8                   quantifier: interval
 0:3 - 0:4                     opening: interval_open `{`
-0:4 - 0:5                     minimum: interval_count
+0:4 - 0:5                     count: interval_count
 0:4 - 0:5                       number `1`
 0:5 - 0:8                     issue: syntax_issue
 0:5 - 0:8                       incomplete_syntax

@@ -32,10 +32,13 @@
 
 [
   (delimiter)
-  (command_separator)
   (address_separator)
   (interval_separator)
+  (compound_marker)
 ] @punctuation.delimiter
+
+((command_separator) @punctuation.delimiter
+  (#eq? @punctuation.delimiter ";"))
 
 [
   (group_open)
@@ -44,7 +47,6 @@
   (interval_close)
   (bracket_open)
   (bracket_close)
-  (compound_marker)
   (class_open)
   (class_close)
   (collating_open)

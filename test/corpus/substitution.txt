@@ -15,7 +15,7 @@ s/a/b/2g
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -45,7 +45,7 @@ s/a/b/eeII
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:3            regular_expression
-0:2  - 0:3              alternation
+0:2  - 0:3              body: alternation
 0:2  - 0:3                regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -76,7 +76,7 @@ s/a/b/wfile;p
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:3            regular_expression
-0:2  - 0:3              alternation
+0:2  - 0:3              body: alternation
 0:2  - 0:3                regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -109,7 +109,7 @@ p
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -142,7 +142,7 @@ p
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -206,7 +206,7 @@ s/a/b/gg
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -237,7 +237,7 @@ s/a/b/pp
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -268,7 +268,7 @@ s/a/b/2p3
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -300,7 +300,7 @@ s/a/b/0
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -330,7 +330,7 @@ s/a/b/0
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -360,7 +360,7 @@ s/a/b/k
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -389,7 +389,7 @@ s/a/b/pep
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -421,7 +421,7 @@ s/a/b/pepep
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:3            regular_expression
-0:2  - 0:3              alternation
+0:2  - 0:3              body: alternation
 0:2  - 0:3                regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -458,7 +458,7 @@ s/a/b/2 0;p
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:3            regular_expression
-0:2  - 0:3              alternation
+0:2  - 0:3              body: alternation
 0:2  - 0:3                regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -496,7 +496,7 @@ s/a/b/gp
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -528,7 +528,7 @@ p
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -564,7 +564,7 @@ p
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -600,7 +600,7 @@ p
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -636,7 +636,7 @@ s/a/\U&\E\1\t/ep
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:3            regular_expression
-0:2  - 0:3              alternation
+0:2  - 0:3              body: alternation
 0:2  - 0:3                regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -670,7 +670,7 @@ s2a2\x2
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `2`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -695,7 +695,7 @@ s/a/\c/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -720,7 +720,7 @@ s/a/\c\\/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -745,7 +745,7 @@ s1a1b\11
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `1`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -772,7 +772,7 @@ y/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -799,7 +799,7 @@ s5a5\x\55p
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `5`
 0:2  - 0:3            regular_expression
-0:2  - 0:3              alternation
+0:2  - 0:3              body: alternation
 0:2  - 0:3                regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -825,13 +825,13 @@ s/\(a\|b\)\+/\U&/g
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:12           regular_expression
-0:2  - 0:12             alternation
+0:2  - 0:12             body: alternation
 0:2  - 0:12               regex_branch
 0:2  - 0:12                 repetition
-0:2  - 0:10                   expression: group
+0:2  - 0:10                   operand: group
 0:2  - 0:4                      opening: group_open `\\(`
-0:4  - 0:8                      regular_expression
-0:4  - 0:8                        alternation
+0:4  - 0:8                      body: regular_expression
+0:4  - 0:8                        body: alternation
 0:4  - 0:5                          regex_branch
 0:4  - 0:5                            regex_character
 0:4  - 0:5                              literal `a`
@@ -840,7 +840,7 @@ s/\(a\|b\)\+/\U&/g
 0:7  - 0:8                            regex_character
 0:7  - 0:8                              literal `b`
 0:8  - 0:10                     closing: group_close `\\)`
-0:10 - 0:12                   operator: regex_operator `\\+`
+0:10 - 0:12                   quantifier: regex_operator `\\+`
 0:12 - 0:13           separator: delimiter `/`
 0:13 - 0:16           replacement
 0:13 - 0:15             case_conversion `\\U`
@@ -864,13 +864,13 @@ s/(a|b)+/\U&/g
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  repetition
-0:2  - 0:7                    expression: group
+0:2  - 0:7                    operand: group
 0:2  - 0:3                      opening: group_open `(`
-0:3  - 0:6                      regular_expression
-0:3  - 0:6                        alternation
+0:3  - 0:6                      body: regular_expression
+0:3  - 0:6                        body: alternation
 0:3  - 0:4                          regex_branch
 0:3  - 0:4                            regex_character
 0:3  - 0:4                              literal `a`
@@ -879,7 +879,7 @@ s/(a|b)+/\U&/g
 0:5  - 0:6                            regex_character
 0:5  - 0:6                              literal `b`
 0:6  - 0:7                      closing: group_close `)`
-0:7  - 0:8                    operator: regex_operator `+`
+0:7  - 0:8                    quantifier: regex_operator `+`
 0:8  - 0:9            separator: delimiter `/`
 0:9  - 0:12           replacement
 0:9  - 0:11             case_conversion `\\U`
@@ -904,7 +904,7 @@ s/x/\cΣ/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `x`
@@ -928,7 +928,7 @@ s/[a
         name: (command_name)
         opening: (delimiter)
         (regular_expression
-          (alternation
+          body: (alternation
             (regex_branch
               (bracket_expression
                 opening: (bracket_open)
@@ -960,7 +960,7 @@ s/a/\c\./
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -989,7 +989,7 @@ s/a/b
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -1043,7 +1043,7 @@ sUaU\UU
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `U`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -1068,7 +1068,7 @@ s\b\X\p
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `\\`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `b`
@@ -1095,7 +1095,7 @@ s a b
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter ` `
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -1138,7 +1138,7 @@ sca\ccYcg
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `c`
 0:2 - 0:7           regular_expression
-0:2 - 0:7             alternation
+0:2 - 0:7             body: alternation
 0:2 - 0:7               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -1171,7 +1171,7 @@ s/a/b/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -1225,7 +1225,7 @@ s/a/b/w  tail
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:3            regular_expression
-0:2  - 0:3              alternation
+0:2  - 0:3              body: alternation
 0:2  - 0:3                regex_branch
 0:2  - 0:3                  regex_character
 0:2  - 0:3                    literal `a`
@@ -1259,7 +1259,7 @@ s&a&\c\&&
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `&`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`
@@ -1288,7 +1288,7 @@ p
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:3           regular_expression
-0:2 - 0:3             alternation
+0:2 - 0:3             body: alternation
 0:2 - 0:3               regex_branch
 0:2 - 0:3                 regex_character
 0:2 - 0:3                   literal `a`

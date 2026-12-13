@@ -14,7 +14,7 @@ s/[:\x3a:]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:10                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -46,7 +46,7 @@ s/[[:\x61lpha:]]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:16           regular_expression
-0:2  - 0:16             alternation
+0:2  - 0:16             body: alternation
 0:2  - 0:16               regex_branch
 0:2  - 0:16                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -80,7 +80,7 @@ s/[\x5c*]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:9                  bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -110,7 +110,7 @@ s/[\\n]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:7                  bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -142,7 +142,7 @@ s/[[:\digit:]]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:14           regular_expression
-0:2  - 0:14             alternation
+0:2  - 0:14             body: alternation
 0:2  - 0:14               regex_branch
 0:2  - 0:14                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -176,7 +176,7 @@ s/[\xce\xa3]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:12           regular_expression
-0:2  - 0:12             alternation
+0:2  - 0:12             body: alternation
 0:2  - 0:12               regex_branch
 0:2  - 0:12                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -205,7 +205,7 @@ s/\x5b\/]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:9                  bracket_expression
 0:2  - 0:6                    opening: character_escape `\\x5b`
@@ -233,7 +233,7 @@ s]\x5ba\]]x]
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `]`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:9                  bracket_expression
 0:2  - 0:6                    opening: character_escape `\\x5b`
@@ -261,7 +261,7 @@ s:\x5b\x5b\:alpha\:\x5d\x5d:x:
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `:`
 0:2  - 0:27           regular_expression
-0:2  - 0:27             alternation
+0:2  - 0:27             body: alternation
 0:2  - 0:27               regex_branch
 0:2  - 0:27                 bracket_expression
 0:2  - 0:6                    opening: character_escape `\\x5b`
@@ -294,7 +294,7 @@ s5\x\5ba\x\5d5X5
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `5`
 0:2  - 0:13           regular_expression
-0:2  - 0:13             alternation
+0:2  - 0:13             body: alternation
 0:2  - 0:13               regex_branch
 0:2  - 0:13                 bracket_expression
 0:2  - 0:7                    opening: character_escape `\\x\\5b`
@@ -322,7 +322,7 @@ s\[\t]\X\p
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `\\`
 0:2  - 0:6            regular_expression
-0:2  - 0:6              alternation
+0:2  - 0:6              body: alternation
 0:2  - 0:6                regex_branch
 0:2  - 0:6                  bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -451,7 +451,7 @@ sx\c\\\\x5bxYx
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `x`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:6                  regex_character
 0:2  - 0:6                    character_escape `\\c\\\\`
@@ -484,7 +484,7 @@ st\x5b\c\\\tQt
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `t`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:11                 bracket_expression
 0:2  - 0:6                    opening: character_escape `\\x5b`
@@ -517,7 +517,7 @@ Bracket backslash at EOF is literal
 0:0 - 0:3             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:3               regular_expression
-0:1 - 0:3                 alternation
+0:1 - 0:3                 body: alternation
 0:1 - 0:3                   regex_branch
 0:1 - 0:3                     bracket_expression
 0:1 - 0:2                       opening: bracket_open `[`
@@ -550,7 +550,7 @@ Bracket control escape at EOF
 0:0 - 0:4             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:4               regular_expression
-0:1 - 0:4                 alternation
+0:1 - 0:4                 body: alternation
 0:1 - 0:4                   regex_branch
 0:1 - 0:4                     bracket_expression
 0:1 - 0:2                       opening: bracket_open `[`
@@ -584,7 +584,7 @@ s/[\c
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:5           regular_expression
-0:2 - 0:5             alternation
+0:2 - 0:5             body: alternation
 0:2 - 0:5               regex_branch
 0:2 - 0:5                 bracket_expression
 0:2 - 0:3                   opening: bracket_open `[`
@@ -618,7 +618,7 @@ s/[[:z\c\p:]]/x/
         name: (command_name)
         opening: (delimiter)
         (regular_expression
-          (alternation
+          body: (alternation
             (regex_branch
               (bracket_expression
                 opening: (bracket_open)
@@ -658,7 +658,7 @@ s/[[:al\c\pha:]]/x/
         name: (command_name)
         opening: (delimiter)
         (regular_expression
-          (alternation
+          body: (alternation
             (regex_branch
               (bracket_expression
                 opening: (bracket_open)
@@ -697,7 +697,7 @@ Three hyphens form a range between independent letters
 0:0  - 0:9              regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:8                regular_expression
-0:1  - 0:8                  alternation
+0:1  - 0:8                  body: alternation
 0:1  - 0:8                    regex_branch
 0:1  - 0:8                      bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
@@ -706,7 +706,7 @@ Three hyphens form a range between independent letters
 0:3  - 0:6                        range
 0:3  - 0:4                          start: bracket_character
 0:3  - 0:4                            literal `-`
-0:4  - 0:5                          range_operator `-`
+0:4  - 0:5                          operator: range_operator `-`
 0:5  - 0:6                          end: bracket_character
 0:5  - 0:6                            literal `-`
 0:6  - 0:7                        bracket_character
@@ -732,12 +732,12 @@ s/\x5e[[:alpha:]a-z]*/\U&\E/g
         name: (command_name)
         opening: (delimiter)
         (regular_expression
-          (alternation
+          body: (alternation
             (regex_branch
               (anchor
                 (character_escape))
               (repetition
-                expression: (bracket_expression
+                operand: (bracket_expression
                   opening: (bracket_open)
                   (character_class
                     (class_open)
@@ -749,11 +749,11 @@ s/\x5e[[:alpha:]a-z]*/\U&\E/g
                   (range
                     start: (bracket_character
                       (literal))
-                    (range_operator)
+                    operator: (range_operator)
                     end: (bracket_character
                       (literal)))
                   closing: (bracket_close))
-                operator: (regex_operator)))))
+                quantifier: (regex_operator)))))
         separator: (delimiter)
         (replacement
           (case_conversion)
@@ -781,7 +781,7 @@ Three hyphens form a range between independent punctuation and digit
 0:0  - 0:9              regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:8                regular_expression
-0:1  - 0:8                  alternation
+0:1  - 0:8                  body: alternation
 0:1  - 0:8                    regex_branch
 0:1  - 0:8                      bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
@@ -790,7 +790,7 @@ Three hyphens form a range between independent punctuation and digit
 0:3  - 0:6                        range
 0:3  - 0:4                          start: bracket_character
 0:3  - 0:4                            literal `-`
-0:4  - 0:5                          range_operator `-`
+0:4  - 0:5                          operator: range_operator `-`
 0:5  - 0:6                          end: bracket_character
 0:5  - 0:6                            literal `-`
 0:6  - 0:7                        bracket_character
@@ -817,20 +817,20 @@ Three hyphens start a separate range after a letter range
 0:0  - 0:11             regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:10               regular_expression
-0:1  - 0:10                 alternation
+0:1  - 0:10                 body: alternation
 0:1  - 0:10                   regex_branch
 0:1  - 0:10                     bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
 0:2  - 0:5                        range
 0:2  - 0:3                          start: bracket_character
 0:2  - 0:3                            literal `a`
-0:3  - 0:4                          range_operator `-`
+0:3  - 0:4                          operator: range_operator `-`
 0:4  - 0:5                          end: bracket_character
 0:4  - 0:5                            literal `b`
 0:5  - 0:8                        range
 0:5  - 0:6                          start: bracket_character
 0:5  - 0:6                            literal `-`
-0:6  - 0:7                          range_operator `-`
+0:6  - 0:7                          operator: range_operator `-`
 0:7  - 0:8                          end: bracket_character
 0:7  - 0:8                            literal `-`
 0:8  - 0:9                        bracket_character
@@ -857,7 +857,7 @@ An encoded middle hyphen is the operator of the separate range
 0:0  - 0:12             regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:11               regular_expression
-0:1  - 0:11                 alternation
+0:1  - 0:11                 body: alternation
 0:1  - 0:11                   regex_branch
 0:1  - 0:11                     bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
@@ -866,7 +866,7 @@ An encoded middle hyphen is the operator of the separate range
 0:3  - 0:9                        range
 0:3  - 0:4                          start: bracket_character
 0:3  - 0:4                            literal `-`
-0:4  - 0:8                          character_escape `\\x2d`
+0:4  - 0:8                          operator: character_escape `\\x2d`
 0:8  - 0:9                          end: bracket_character
 0:8  - 0:9                            literal `-`
 0:9  - 0:10                       bracket_character
@@ -892,7 +892,7 @@ s/[:a-b:]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:9                  bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -901,7 +901,7 @@ s/[:a-b:]/x/
 0:4  - 0:7                    range
 0:4  - 0:5                      start: bracket_character
 0:4  - 0:5                        literal `a`
-0:5  - 0:6                      range_operator `-`
+0:5  - 0:6                      operator: range_operator `-`
 0:6  - 0:7                      end: bracket_character
 0:6  - 0:7                        literal `b`
 0:7  - 0:8                    bracket_character
@@ -928,7 +928,7 @@ s/[a-\x5d]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:9                  bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -960,14 +960,14 @@ s/[a\x2dz]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:10                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
 0:3  - 0:9                    range
 0:3  - 0:4                      start: bracket_character
 0:3  - 0:4                        literal `a`
-0:4  - 0:8                      character_escape `\\x2d`
+0:4  - 0:8                      operator: character_escape `\\x2d`
 0:8  - 0:9                      end: bracket_character
 0:8  - 0:9                        literal `z`
 0:9  - 0:10                   closing: bracket_close `]`
@@ -992,7 +992,7 @@ s/[\\-\\-a]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:11                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -1001,13 +1001,13 @@ s/[\\-\\-a]/x/
 0:4  - 0:7                    range
 0:4  - 0:5                      start: bracket_character
 0:4  - 0:5                        literal `\\`
-0:5  - 0:6                      range_operator `-`
+0:5  - 0:6                      operator: range_operator `-`
 0:6  - 0:7                      end: bracket_character
 0:6  - 0:7                        literal `\\`
 0:7  - 0:10                   range
 0:7  - 0:8                      start: bracket_character
 0:7  - 0:8                        literal `\\`
-0:8  - 0:9                      range_operator `-`
+0:8  - 0:9                      operator: range_operator `-`
 0:9  - 0:10                     end: bracket_character
 0:9  - 0:10                       literal `a`
 0:10 - 0:11                   closing: bracket_close `]`
@@ -1032,20 +1032,20 @@ s-[\-\\-\]--
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `-`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:10                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
 0:3  - 0:6                    range
 0:3  - 0:4                      start: bracket_character
 0:3  - 0:4                        literal `\\`
-0:4  - 0:5                      range_operator `-`
+0:4  - 0:5                      operator: range_operator `-`
 0:5  - 0:6                      end: bracket_character
 0:5  - 0:6                        literal `\\`
 0:6  - 0:9                    range
 0:6  - 0:7                      start: bracket_character
 0:6  - 0:7                        literal `\\`
-0:7  - 0:8                      range_operator `-`
+0:7  - 0:8                      operator: range_operator `-`
 0:8  - 0:9                      end: bracket_character
 0:8  - 0:9                        literal `\\`
 0:9  - 0:10                   closing: bracket_close `]`
@@ -1068,7 +1068,7 @@ s/\x5b\\-\\-a]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:14           regular_expression
-0:2  - 0:14             alternation
+0:2  - 0:14             body: alternation
 0:2  - 0:14               regex_branch
 0:2  - 0:14                 bracket_expression
 0:2  - 0:6                    opening: character_escape `\\x5b`
@@ -1077,13 +1077,13 @@ s/\x5b\\-\\-a]/x/
 0:7  - 0:10                   range
 0:7  - 0:8                      start: bracket_character
 0:7  - 0:8                        literal `\\`
-0:8  - 0:9                      range_operator `-`
+0:8  - 0:9                      operator: range_operator `-`
 0:9  - 0:10                     end: bracket_character
 0:9  - 0:10                       literal `\\`
 0:10 - 0:13                   range
 0:10 - 0:11                     start: bracket_character
 0:10 - 0:11                       literal `\\`
-0:11 - 0:12                     range_operator `-`
+0:11 - 0:12                     operator: range_operator `-`
 0:12 - 0:13                     end: bracket_character
 0:12 - 0:13                       literal `a`
 0:13 - 0:14                   closing: bracket_close `]`
@@ -1108,14 +1108,14 @@ s-\x5ba\-z]-x-
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `-`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:11                 bracket_expression
 0:2  - 0:6                    opening: character_escape `\\x5b`
 0:6  - 0:10                   range
 0:6  - 0:7                      start: bracket_character
 0:6  - 0:7                        literal `a`
-0:7  - 0:9                      escape `\\-`
+0:7  - 0:9                      operator: escape `\\-`
 0:9  - 0:10                     end: bracket_character
 0:9  - 0:10                       literal `z`
 0:10 - 0:11                   closing: bracket_close `]`
@@ -1141,7 +1141,7 @@ s/[]^-]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:7                  bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -1175,7 +1175,7 @@ Five hyphens share their middle endpoint and leave the class independent
           (regex_address
             opening: (delimiter)
             (regular_expression
-              (alternation
+              body: (alternation
                 (regex_branch
                   (bracket_expression
                     opening: (bracket_open)
@@ -1184,10 +1184,10 @@ Five hyphens share their middle endpoint and leave the class independent
                     (range
                       start: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal)))
                     (character_class
@@ -1218,26 +1218,26 @@ Three hyphens keep the surrounding ordinary ranges independent
           (regex_address
             opening: (delimiter)
             (regular_expression
-              (alternation
+              body: (alternation
                 (regex_branch
                   (bracket_expression
                     opening: (bracket_open)
                     (range
                       start: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal)))
                     (range
                       start: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal)))
                     (range
                       start: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal)))
                     closing: (bracket_close)))))
@@ -1261,7 +1261,7 @@ Eight mixed-spelling hyphens share the second range endpoint and leave the class
           (regex_address
             opening: (delimiter)
             (regular_expression
-              (alternation
+              body: (alternation
                 (regex_branch
                   (bracket_expression
                     opening: (bracket_open)
@@ -1270,16 +1270,16 @@ Eight mixed-spelling hyphens share the second range endpoint and leave the class
                     (range
                       start: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal)))
                     (range
                       start: (bracket_character
                         (character_escape))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (character_escape))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal)))
                     (character_class
@@ -1311,7 +1311,7 @@ An encoded final hyphen is the endpoint of the separate range
 0:0  - 0:12             regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:11               regular_expression
-0:1  - 0:11                 alternation
+0:1  - 0:11                 body: alternation
 0:1  - 0:11                   regex_branch
 0:1  - 0:11                     bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
@@ -1320,7 +1320,7 @@ An encoded final hyphen is the endpoint of the separate range
 0:3  - 0:9                        range
 0:3  - 0:4                          start: bracket_character
 0:3  - 0:4                            literal `-`
-0:4  - 0:5                          range_operator `-`
+0:4  - 0:5                          operator: range_operator `-`
 0:5  - 0:9                          end: bracket_character
 0:5  - 0:9                            character_escape `\\x2d`
 0:9  - 0:10                       bracket_character
@@ -1346,7 +1346,7 @@ A numeric escape in a hyphen run keeps both adjacent classes independent
           (regex_address
             opening: (delimiter)
             (regular_expression
-              (alternation
+              body: (alternation
                 (regex_branch
                   (bracket_expression
                     opening: (bracket_open)
@@ -1360,7 +1360,7 @@ A numeric escape in a hyphen run keeps both adjacent classes independent
                     (range
                       start: (bracket_character
                         (literal))
-                      (character_escape)
+                      operator: (character_escape)
                       end: (bracket_character
                         (literal)))
                     (character_class
@@ -1491,14 +1491,14 @@ Consecutive range endpoints "ac-e"
 0:0  - 0:9              regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:8                regular_expression
-0:1  - 0:8                  alternation
+0:1  - 0:8                  body: alternation
 0:1  - 0:8                    regex_branch
 0:1  - 0:8                      bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
 0:2  - 0:7                        range
 0:2  - 0:3                          start: bracket_character
 0:2  - 0:3                            literal `a`
-0:3  - 0:4                          range_operator `-`
+0:3  - 0:4                          operator: range_operator `-`
 0:4  - 0:5                          end: bracket_character
 0:4  - 0:5                            literal `c`
 0:5  - 0:6                          issue: syntax_issue
@@ -1529,14 +1529,14 @@ Consecutive range endpoints "ab--"
 0:0  - 0:10             regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:9                regular_expression
-0:1  - 0:9                  alternation
+0:1  - 0:9                  body: alternation
 0:1  - 0:9                    regex_branch
 0:1  - 0:9                      bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
 0:2  - 0:7                        range
 0:2  - 0:3                          start: bracket_character
 0:2  - 0:3                            literal `a`
-0:3  - 0:4                          range_operator `-`
+0:3  - 0:4                          operator: range_operator `-`
 0:4  - 0:5                          end: bracket_character
 0:4  - 0:5                            literal `b`
 0:5  - 0:6                          issue: syntax_issue
@@ -1568,14 +1568,14 @@ s/[a-b-c]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:9                  bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
 0:3  - 0:8                    range
 0:3  - 0:4                      start: bracket_character
 0:3  - 0:4                        literal `a`
-0:4  - 0:5                      range_operator `-`
+0:4  - 0:5                      operator: range_operator `-`
 0:5  - 0:6                      end: bracket_character
 0:5  - 0:6                        literal `b`
 0:6  - 0:7                      issue: syntax_issue
@@ -1606,7 +1606,7 @@ s/[[:alpha:]-z]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:15           regular_expression
-0:2  - 0:15             alternation
+0:2  - 0:15             body: alternation
 0:2  - 0:15               regex_branch
 0:2  - 0:15                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -1621,7 +1621,7 @@ s/[[:alpha:]-z]/x/
 0:5  - 0:10                               class_name_text `alpha`
 0:10 - 0:11                             compound_marker `:`
 0:11 - 0:12                             class_close `]`
-0:12 - 0:13                     range_operator `-`
+0:12 - 0:13                     operator: range_operator `-`
 0:13 - 0:14                     end: bracket_character
 0:13 - 0:14                       literal `z`
 0:14 - 0:15                   closing: bracket_close `]`
@@ -1647,7 +1647,7 @@ Class before two hyphens at EOF can still become independent
 0:0  - 0:13             regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:13               regular_expression
-0:1  - 0:13                 alternation
+0:1  - 0:13                 body: alternation
 0:1  - 0:13                   regex_branch
 0:1  - 0:13                     bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
@@ -1662,7 +1662,7 @@ Class before two hyphens at EOF can still become independent
 0:4  - 0:9                                    class_name_text `alpha`
 0:9  - 0:10                                 compound_marker `:`
 0:10 - 0:11                                 class_close `]`
-0:11 - 0:12                         range_operator `-`
+0:11 - 0:12                         operator: range_operator `-`
 0:12 - 0:13                         end: bracket_character
 0:12 - 0:13                           literal `-`
 0:13 - 0:13                       issue: syntax_issue
@@ -1692,7 +1692,7 @@ Class before two hyphens cannot become independent through an EOF control escape
 0:0  - 0:15             regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:15               regular_expression
-0:1  - 0:15                 alternation
+0:1  - 0:15                 body: alternation
 0:1  - 0:15                   regex_branch
 0:1  - 0:15                     bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
@@ -1707,7 +1707,7 @@ Class before two hyphens cannot become independent through an EOF control escape
 0:4  - 0:9                                    class_name_text `alpha`
 0:9  - 0:10                                 compound_marker `:`
 0:10 - 0:11                                 class_close `]`
-0:11 - 0:12                         range_operator `-`
+0:11 - 0:12                         operator: range_operator `-`
 0:12 - 0:13                         end: bracket_character
 0:12 - 0:13                           literal `-`
 0:13 - 0:15                       issue: syntax_issue
@@ -1739,14 +1739,14 @@ s/[\-\-\]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:9            regular_expression
-0:2  - 0:9              alternation
+0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:9                  bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
 0:3  - 0:8                    range
 0:3  - 0:4                      start: bracket_character
 0:3  - 0:4                        literal `\\`
-0:4  - 0:5                      range_operator `-`
+0:4  - 0:5                      operator: range_operator `-`
 0:5  - 0:6                      end: bracket_character
 0:5  - 0:6                        literal `\\`
 0:6  - 0:7                      issue: syntax_issue
@@ -1778,14 +1778,14 @@ Range operator before incomplete numeric escape "\\x"
 0:0 - 0:8             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:8               regular_expression
-0:1 - 0:8                 alternation
+0:1 - 0:8                 body: alternation
 0:1 - 0:8                   regex_branch
 0:1 - 0:8                     bracket_expression
 0:1 - 0:2                       opening: bracket_open `[`
 0:2 - 0:8                       range
 0:2 - 0:3                         start: bracket_character
 0:2 - 0:3                           literal `0`
-0:3 - 0:4                         range_operator `-`
+0:3 - 0:4                         operator: range_operator `-`
 0:4 - 0:5                         end: bracket_character
 0:4 - 0:5                           literal `z`
 0:5 - 0:6                         issue: syntax_issue
@@ -1821,14 +1821,14 @@ Range operator before incomplete numeric escape "\\x6"
 0:0 - 0:9             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:9               regular_expression
-0:1 - 0:9                 alternation
+0:1 - 0:9                 body: alternation
 0:1 - 0:9                   regex_branch
 0:1 - 0:9                     bracket_expression
 0:1 - 0:2                       opening: bracket_open `[`
 0:2 - 0:9                       range
 0:2 - 0:3                         start: bracket_character
 0:2 - 0:3                           literal `0`
-0:3 - 0:4                         range_operator `-`
+0:3 - 0:4                         operator: range_operator `-`
 0:4 - 0:5                         end: bracket_character
 0:4 - 0:5                           literal `z`
 0:5 - 0:6                         issue: syntax_issue
@@ -1864,7 +1864,7 @@ s/[/]/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:5           regular_expression
-0:2 - 0:5             alternation
+0:2 - 0:5             body: alternation
 0:2 - 0:5               regex_branch
 0:2 - 0:5                 bracket_expression
 0:2 - 0:3                   opening: bracket_open `[`
@@ -1894,7 +1894,7 @@ s/[::]/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:6           regular_expression
-0:2 - 0:6             alternation
+0:2 - 0:6             body: alternation
 0:2 - 0:6               regex_branch
 0:2 - 0:6                 bracket_expression
 0:2 - 0:3                   opening: bracket_open `[`
@@ -1924,7 +1924,7 @@ s/[:::]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:7            regular_expression
-0:2  - 0:7              alternation
+0:2  - 0:7              body: alternation
 0:2  - 0:7                regex_branch
 0:2  - 0:7                  bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -1956,7 +1956,7 @@ s/[a:alpha:]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:12           regular_expression
-0:2  - 0:12             alternation
+0:2  - 0:12             body: alternation
 0:2  - 0:12               regex_branch
 0:2  - 0:12                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -1998,7 +1998,7 @@ s/[:alpha:x]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:12           regular_expression
-0:2  - 0:12             alternation
+0:2  - 0:12             body: alternation
 0:2  - 0:12               regex_branch
 0:2  - 0:12                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -2040,7 +2040,7 @@ s[\c[[x[
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `[`
 0:2 - 0:5           regular_expression
-0:2 - 0:5             alternation
+0:2 - 0:5             body: alternation
 0:2 - 0:5               regex_branch
 0:2 - 0:5                 regex_character
 0:2 - 0:5                   character_escape `\\c[`
@@ -2193,7 +2193,7 @@ s/[:unknown:]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:13           regular_expression
-0:2  - 0:13             alternation
+0:2  - 0:13             body: alternation
 0:2  - 0:13               regex_branch
 0:2  - 0:13                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -2226,7 +2226,7 @@ s/[:[alpha:]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:12           regular_expression
-0:2  - 0:12             alternation
+0:2  - 0:12             body: alternation
 0:2  - 0:12               regex_branch
 0:2  - 0:12                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -2259,7 +2259,7 @@ s/[[::]]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -2293,7 +2293,7 @@ s/[[..]]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:8            regular_expression
-0:2  - 0:8              alternation
+0:2  - 0:8              body: alternation
 0:2  - 0:8                regex_branch
 0:2  - 0:8                  bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -2327,7 +2327,7 @@ s/\x5b/x/
 0:0 - 0:1           name: command_name `s`
 0:1 - 0:2           opening: delimiter `/`
 0:2 - 0:6           regular_expression
-0:2 - 0:6             alternation
+0:2 - 0:6             body: alternation
 0:2 - 0:6               regex_branch
 0:2 - 0:6                 bracket_expression
 0:2 - 0:6                   opening: character_escape `\\x5b`
@@ -2359,7 +2359,7 @@ Unclosed address bracket at EOF
 0:0 - 0:3             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:3               regular_expression
-0:1 - 0:3                 alternation
+0:1 - 0:3                 body: alternation
 0:1 - 0:3                   regex_branch
 0:1 - 0:3                     bracket_expression
 0:1 - 0:2                       opening: bracket_open `[`
@@ -2391,7 +2391,7 @@ s/[[...]]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:12           regular_expression
-0:2  - 0:12             alternation
+0:2  - 0:12             body: alternation
 0:2  - 0:12               regex_branch
 0:2  - 0:9                  bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -2432,7 +2432,7 @@ s/[[=a=[]/]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:11                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -2472,7 +2472,7 @@ Character class and range
 0:0  - 0:16             regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:15               regular_expression
-0:1  - 0:15                 alternation
+0:1  - 0:15                 body: alternation
 0:1  - 0:15                   regex_branch
 0:1  - 0:15                     bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
@@ -2486,7 +2486,7 @@ Character class and range
 0:11 - 0:14                       range
 0:11 - 0:12                         start: bracket_character
 0:11 - 0:12                           literal `a`
-0:12 - 0:13                         range_operator `-`
+0:12 - 0:13                         operator: range_operator `-`
 0:13 - 0:14                         end: bracket_character
 0:13 - 0:14                           literal `z`
 0:14 - 0:15                       closing: bracket_close `]`
@@ -2512,7 +2512,7 @@ s/[\x5b\x3aalpha\x3a\x5d]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:25           regular_expression
-0:2  - 0:25             alternation
+0:2  - 0:25             body: alternation
 0:2  - 0:25               regex_branch
 0:2  - 0:25                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -2546,7 +2546,7 @@ Completed character class escape "\\c,"
 0:0  - 0:15             regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:14               regular_expression
-0:1  - 0:14                 alternation
+0:1  - 0:14                 body: alternation
 0:1  - 0:14                   regex_branch
 0:1  - 0:14                     bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
@@ -2581,7 +2581,7 @@ Completed character class escape "\\x6c"
 0:0  - 0:16             regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:15               regular_expression
-0:1  - 0:15                 alternation
+0:1  - 0:15                 body: alternation
 0:1  - 0:15                   regex_branch
 0:1  - 0:15                     bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
@@ -2616,7 +2616,7 @@ Completed character class escape "\\o154"
 0:0  - 0:17             regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:16               regular_expression
-0:1  - 0:16                 alternation
+0:1  - 0:16                 body: alternation
 0:1  - 0:16                   regex_branch
 0:1  - 0:16                     bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
@@ -2651,7 +2651,7 @@ Completed character class escape "\\d108"
 0:0  - 0:17             regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:16               regular_expression
-0:1  - 0:16                 alternation
+0:1  - 0:16                 body: alternation
 0:1  - 0:16                   regex_branch
 0:1  - 0:16                     bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
@@ -2686,7 +2686,7 @@ Completed character class escape "\\d97"
 0:0  - 0:16             regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:15               regular_expression
-0:1  - 0:15                 alternation
+0:1  - 0:15                 body: alternation
 0:1  - 0:15                   regex_branch
 0:1  - 0:15                     bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
@@ -2719,7 +2719,7 @@ Three hyphens leave a following character class outside the range
           (regex_address
             opening: (delimiter)
             (regular_expression
-              (alternation
+              body: (alternation
                 (regex_branch
                   (bracket_expression
                     opening: (bracket_open)
@@ -2728,7 +2728,7 @@ Three hyphens leave a following character class outside the range
                     (range
                       start: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal)))
                     (character_class
@@ -2759,7 +2759,7 @@ A character class before three hyphens is an independent element
           (regex_address
             opening: (delimiter)
             (regular_expression
-              (alternation
+              body: (alternation
                 (regex_branch
                   (bracket_expression
                     opening: (bracket_open)
@@ -2773,7 +2773,7 @@ A character class before three hyphens is an independent element
                     (range
                       start: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal)))
                     (bracket_character
@@ -2799,7 +2799,7 @@ Six hyphens form two independent ranges before a character class
           (regex_address
             opening: (delimiter)
             (regular_expression
-              (alternation
+              body: (alternation
                 (regex_branch
                   (bracket_expression
                     opening: (bracket_open)
@@ -2808,13 +2808,13 @@ Six hyphens form two independent ranges before a character class
                     (range
                       start: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal)))
                     (range
                       start: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal)))
                     (character_class
@@ -2845,7 +2845,7 @@ s/[[:unknown:]]/b/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:15           regular_expression
-0:2  - 0:15             alternation
+0:2  - 0:15             body: alternation
 0:2  - 0:15               regex_branch
 0:2  - 0:15                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -2881,7 +2881,7 @@ s/[:alpha:]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:11                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -2914,7 +2914,7 @@ s/[^:alpha:]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:12           regular_expression
-0:2  - 0:12             alternation
+0:2  - 0:12             body: alternation
 0:2  - 0:12               regex_branch
 0:2  - 0:12                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -2949,7 +2949,7 @@ Character class escape at EOF "a\\c"
 0:0 - 0:7             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:7               regular_expression
-0:1 - 0:7                 alternation
+0:1 - 0:7                 body: alternation
 0:1 - 0:7                   regex_branch
 0:1 - 0:7                     bracket_expression
 0:1 - 0:2                       opening: bracket_open `[`
@@ -2994,7 +2994,7 @@ Character class escape at EOF "a\\"
 0:0 - 0:6             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:6               regular_expression
-0:1 - 0:6                 alternation
+0:1 - 0:6                 body: alternation
 0:1 - 0:6                   regex_branch
 0:1 - 0:6                     bracket_expression
 0:1 - 0:2                       opening: bracket_open `[`
@@ -3037,7 +3037,7 @@ Character class escape at EOF "a\\x6"
 0:0 - 0:8             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:8               regular_expression
-0:1 - 0:8                 alternation
+0:1 - 0:8                 body: alternation
 0:1 - 0:8                   regex_branch
 0:1 - 0:8                     bracket_expression
 0:1 - 0:2                       opening: bracket_open `[`
@@ -3080,7 +3080,7 @@ Character class escape at EOF "a\\o1"
 0:0 - 0:8             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:8               regular_expression
-0:1 - 0:8                 alternation
+0:1 - 0:8                 body: alternation
 0:1 - 0:8                   regex_branch
 0:1 - 0:8                     bracket_expression
 0:1 - 0:2                       opening: bracket_open `[`
@@ -3123,7 +3123,7 @@ Character class escape at EOF "a\\d1"
 0:0 - 0:8             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:8               regular_expression
-0:1 - 0:8                 alternation
+0:1 - 0:8                 body: alternation
 0:1 - 0:8                   regex_branch
 0:1 - 0:8                     bracket_expression
 0:1 - 0:2                       opening: bracket_open `[`
@@ -3166,7 +3166,7 @@ Character class escape at EOF "a\\x"
 0:0 - 0:7             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:7               regular_expression
-0:1 - 0:7                 alternation
+0:1 - 0:7                 body: alternation
 0:1 - 0:7                   regex_branch
 0:1 - 0:7                     bracket_expression
 0:1 - 0:2                       opening: bracket_open `[`
@@ -3209,7 +3209,7 @@ Character class escape at EOF "z\\c"
 0:0 - 0:7             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:7               regular_expression
-0:1 - 0:7                 alternation
+0:1 - 0:7                 body: alternation
 0:1 - 0:7                   regex_branch
 0:1 - 0:7                     bracket_expression
 0:1 - 0:2                       opening: bracket_open `[`
@@ -3254,7 +3254,7 @@ Character class control backslash at EOF "z\\c\\"
 0:0 - 0:8             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:8               regular_expression
-0:1 - 0:8                 alternation
+0:1 - 0:8                 body: alternation
 0:1 - 0:8                   regex_branch
 0:1 - 0:8                     bracket_expression
 0:1 - 0:2                       opening: bracket_open `[`
@@ -3300,7 +3300,7 @@ Character class escape at EOF "a\\xF"
 0:0 - 0:8             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:8               regular_expression
-0:1 - 0:8                 alternation
+0:1 - 0:8                 body: alternation
 0:1 - 0:8                   regex_branch
 0:1 - 0:8                     bracket_expression
 0:1 - 0:2                       opening: bracket_open `[`
@@ -3343,7 +3343,7 @@ Character class escape at EOF "alph\\d97"
 0:0  - 0:12             regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:12               regular_expression
-0:1  - 0:12                 alternation
+0:1  - 0:12                 body: alternation
 0:1  - 0:12                   regex_branch
 0:1  - 0:12                     bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
@@ -3383,7 +3383,7 @@ Character class escape at EOF "alpha\\d58"
 0:0  - 0:13             regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:13               regular_expression
-0:1  - 0:13                 alternation
+0:1  - 0:13                 body: alternation
 0:1  - 0:13                   regex_branch
 0:1  - 0:13                     bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
@@ -3423,7 +3423,7 @@ Character class control backslash at EOF "alpha\\c\\"
 0:0  - 0:12             regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:12               regular_expression
-0:1  - 0:12                 alternation
+0:1  - 0:12                 body: alternation
 0:1  - 0:12                   regex_branch
 0:1  - 0:12                     bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
@@ -3469,7 +3469,7 @@ Character class escape at EOF "alpha:\\x5"
 0:0  - 0:13             regex_address
 0:0  - 0:1                opening: delimiter `/`
 0:1  - 0:13               regular_expression
-0:1  - 0:13                 alternation
+0:1  - 0:13                 body: alternation
 0:1  - 0:13                   regex_branch
 0:1  - 0:13                     bracket_expression
 0:1  - 0:2                        opening: bracket_open `[`
@@ -3512,7 +3512,7 @@ s1\x5b\x5b:alph\x6\
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `1`
 0:2  - 0:19           regular_expression
-0:2  - 0:19             alternation
+0:2  - 0:19             body: alternation
 0:2  - 0:19               regex_branch
 0:2  - 0:19                 bracket_expression
 0:2  - 0:6                    opening: character_escape `\\x5b`
@@ -3555,7 +3555,7 @@ Four hyphens make a following character class an invalid endpoint
           (regex_address
             opening: (delimiter)
             (regular_expression
-              (alternation
+              body: (alternation
                 (regex_branch
                   (bracket_expression
                     opening: (bracket_open)
@@ -3564,10 +3564,10 @@ Four hyphens make a following character class an invalid endpoint
                     (range
                       start: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       issue: (syntax_issue
                         (invalid_syntax
                           (invalid_range_endpoint
@@ -3599,7 +3599,7 @@ s@[a\x5d@]@x@
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `@`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:8                  bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -3631,7 +3631,7 @@ s/[:[:alpha:]:]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:15           regular_expression
-0:2  - 0:15             alternation
+0:2  - 0:15             body: alternation
 0:2  - 0:15               regex_branch
 0:2  - 0:15                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -3668,7 +3668,7 @@ s/[\x3a\x61lpha\x3a]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:20           regular_expression
-0:2  - 0:20             alternation
+0:2  - 0:20             body: alternation
 0:2  - 0:20               regex_branch
 0:2  - 0:20                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -3702,7 +3702,7 @@ s/[[.\x61.]]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:12           regular_expression
-0:2  - 0:12             alternation
+0:2  - 0:12             body: alternation
 0:2  - 0:12               regex_branch
 0:2  - 0:12                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -3735,14 +3735,14 @@ s/[a-[.z.]]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:11                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
 0:3  - 0:10                   range
 0:3  - 0:4                      start: bracket_character
 0:3  - 0:4                        literal `a`
-0:4  - 0:5                      range_operator `-`
+0:4  - 0:5                      operator: range_operator `-`
 0:5  - 0:10                     end: collating_symbol
 0:5  - 0:6                        collating_open `[`
 0:6  - 0:7                        compound_marker `.`
@@ -3772,7 +3772,7 @@ s/[[.\\.]]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:10           regular_expression
-0:2  - 0:10             alternation
+0:2  - 0:10             body: alternation
 0:2  - 0:10               regex_branch
 0:2  - 0:10                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -3806,7 +3806,7 @@ s/[[.a\ob.]]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:12           regular_expression
-0:2  - 0:12             alternation
+0:2  - 0:12             body: alternation
 0:2  - 0:12               regex_branch
 0:2  - 0:12                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -3842,7 +3842,7 @@ s/[[.a.][=b=]]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:14           regular_expression
-0:2  - 0:14             alternation
+0:2  - 0:14             body: alternation
 0:2  - 0:14               regex_branch
 0:2  - 0:14                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
@@ -3884,7 +3884,7 @@ Three hyphens leave a following equivalence class outside the range
           (regex_address
             opening: (delimiter)
             (regular_expression
-              (alternation
+              body: (alternation
                 (regex_branch
                   (bracket_expression
                     opening: (bracket_open)
@@ -3893,7 +3893,7 @@ Three hyphens leave a following equivalence class outside the range
                     (range
                       start: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal)))
                     (equivalence_class
@@ -3924,7 +3924,7 @@ An equivalence class before three hyphens is an independent element
           (regex_address
             opening: (delimiter)
             (regular_expression
-              (alternation
+              body: (alternation
                 (regex_branch
                   (bracket_expression
                     opening: (bracket_open)
@@ -3938,7 +3938,7 @@ An equivalence class before three hyphens is an independent element
                     (range
                       start: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal)))
                     (bracket_character
@@ -3964,7 +3964,7 @@ Five hyphens leave a following equivalence class independent
           (regex_address
             opening: (delimiter)
             (regular_expression
-              (alternation
+              body: (alternation
                 (regex_branch
                   (bracket_expression
                     opening: (bracket_open)
@@ -3973,10 +3973,10 @@ Five hyphens leave a following equivalence class independent
                     (range
                       start: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal)))
                     (equivalence_class
@@ -4007,14 +4007,14 @@ s/[a-[=z=]]/x/
 0:0  - 0:1            name: command_name `s`
 0:1  - 0:2            opening: delimiter `/`
 0:2  - 0:11           regular_expression
-0:2  - 0:11             alternation
+0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:11                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
 0:3  - 0:10                   range
 0:3  - 0:4                      start: bracket_character
 0:3  - 0:4                        literal `a`
-0:4  - 0:5                      range_operator `-`
+0:4  - 0:5                      operator: range_operator `-`
 0:5  - 0:10                     issue: syntax_issue
 0:5  - 0:10                       invalid_syntax
 0:5  - 0:10                         invalid_range_endpoint
@@ -4047,7 +4047,7 @@ Four hyphens make a following equivalence class an invalid endpoint
           (regex_address
             opening: (delimiter)
             (regular_expression
-              (alternation
+              body: (alternation
                 (regex_branch
                   (bracket_expression
                     opening: (bracket_open)
@@ -4056,10 +4056,10 @@ Four hyphens make a following equivalence class an invalid endpoint
                     (range
                       start: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       issue: (syntax_issue
                         (invalid_syntax
                           (invalid_range_endpoint
@@ -4091,7 +4091,7 @@ Seven hyphens extend only the second range into an invalid equivalence endpoint
           (regex_address
             opening: (delimiter)
             (regular_expression
-              (alternation
+              body: (alternation
                 (regex_branch
                   (bracket_expression
                     opening: (bracket_open)
@@ -4100,16 +4100,16 @@ Seven hyphens extend only the second range into an invalid equivalence endpoint
                     (range
                       start: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal)))
                     (range
                       start: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       end: (bracket_character
                         (literal))
-                      (range_operator)
+                      operator: (range_operator)
                       issue: (syntax_issue
                         (invalid_syntax
                           (invalid_range_endpoint

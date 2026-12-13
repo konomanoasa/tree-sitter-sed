@@ -949,6 +949,16 @@
     "type": "group",
     "named": true,
     "fields": {
+      "body": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "regular_expression",
+            "named": true
+          }
+        ]
+      },
       "closing": {
         "multiple": false,
         "required": false,
@@ -995,16 +1005,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "regular_expression",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -1120,6 +1120,16 @@
           },
           {
             "type": "interval_close",
+            "named": true
+          }
+        ]
+      },
+      "count": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "interval_count",
             "named": true
           }
         ]
@@ -1811,6 +1821,24 @@
           }
         ]
       },
+      "operator": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "character_escape",
+            "named": true
+          },
+          {
+            "type": "escape",
+            "named": true
+          },
+          {
+            "type": "range_operator",
+            "named": true
+          }
+        ]
+      },
       "start": {
         "multiple": false,
         "required": true,
@@ -1829,24 +1857,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "character_escape",
-          "named": true
-        },
-        {
-          "type": "escape",
-          "named": true
-        },
-        {
-          "type": "range_operator",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -2017,16 +2027,17 @@
   {
     "type": "regular_expression",
     "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "alternation",
-          "named": true
-        }
-      ]
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "alternation",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -2069,7 +2080,17 @@
     "type": "repetition",
     "named": true,
     "fields": {
-      "expression": {
+      "issue": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "syntax_issue",
+            "named": true
+          }
+        ]
+      },
+      "operand": {
         "multiple": false,
         "required": true,
         "types": [
@@ -2115,17 +2136,7 @@
           }
         ]
       },
-      "issue": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "syntax_issue",
-            "named": true
-          }
-        ]
-      },
-      "operator": {
+      "quantifier": {
         "multiple": true,
         "required": true,
         "types": [

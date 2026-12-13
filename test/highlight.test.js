@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
+import Parser from "tree-sitter";
+import { sed, sed_ere } from "tree-sitter-sed";
 import { createTreeSitter } from "../scripts/tree-sitter.js";
 
 const firstThemeColor = 17;
@@ -105,6 +107,24 @@ before(() => {
 });
 after(() => runner?.close());
 
+for (const [name, language] of Object.entries({ sed, sed_ere })) {
+  test(`${name}: only semicolons are highlighted as command separators`, () => {
+    const parser = new Parser();
+    parser.setLanguage(language);
+    const query = new Parser.Query(language, language.HIGHLIGHTS_QUERY);
+    const root = parser.parse("p;d\np\n").rootNode;
+    assert.deepEqual(
+      query.captures(root).map(({ name, node }) => [node.text, name]),
+      [
+        ["p", "keyword"],
+        [";", "punctuation.delimiter"],
+        ["d", "keyword"],
+        ["p", "keyword"],
+      ],
+    );
+  });
+}
+
 const cases = [
   {
     name: "shell operand sed escapes",
@@ -163,9 +183,11 @@ const cases = [
     ranges: [
       [0, 1, "keyword"],
       [1, 2, "punctuation.delimiter"],
-      [2, 4, "punctuation.bracket"],
+      [2, 3, "punctuation.bracket"],
+      [3, 4, "punctuation.delimiter"],
       [4, 9, "character.special"],
-      [9, 11, "punctuation.bracket"],
+      [9, 10, "punctuation.delimiter"],
+      [10, 11, "punctuation.bracket"],
       [11, 12, "punctuation.delimiter"],
       [12, 13, "string"],
       [13, 14, "punctuation.delimiter"],
@@ -262,9 +284,11 @@ const cases = [
     source: "/[[:alpha:]a-z]*/p",
     ranges: [
       [0, 1, "punctuation.delimiter"],
-      [1, 4, "punctuation.bracket"],
+      [1, 3, "punctuation.bracket"],
+      [3, 4, "punctuation.delimiter"],
       [4, 9, "character.special"],
-      [9, 11, "punctuation.bracket"],
+      [9, 10, "punctuation.delimiter"],
+      [10, 11, "punctuation.bracket"],
       [11, 12, "string.regexp"],
       [12, 13, "operator"],
       [13, 14, "string.regexp"],
