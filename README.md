@@ -28,9 +28,10 @@ npm ci
 npm test
 ```
 
-## Specification
+## Specifications
 
-[GNU sed Manual 4.10](https://www.gnu.org/software/sed/manual/sed.html)
+- [GNU sed Manual 4.10](https://www.gnu.org/software/sed/manual/sed.html)
+- [GNU sed 4.10 regular expressions](https://www.gnu.org/software/sed/manual/sed.html#sed-regular-expressions)
 
 ## License
 

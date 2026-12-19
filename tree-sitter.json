@@ -19,7 +19,6 @@
       "title": "GNU sed (ERE)",
       "scope": "source.sed.ere",
       "path": "sed_ere",
-      "file-types": ["sed"],
       "highlights": "queries/highlights.scm",
       "external-files": [
         "common/scanner.h",
