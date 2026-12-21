@@ -336,7 +336,9 @@ s/a\b\{\x31\}/x/
 0:5  - 0:7                  regex_character
 0:5  - 0:7                    escape `\\{`
 0:7  - 0:11                 regex_character
-0:7  - 0:11                   character_escape `\\x31`
+0:7  - 0:11                   character_escape
+0:7  - 0:9                      escape_introducer `\\x`
+0:9  - 0:11                     argument: escape_argument `31`
 0:11 - 0:13                 regex_character
 0:11 - 0:13                   escape `\\}`
 0:13 - 0:14           separator: delimiter `/`
@@ -681,7 +683,9 @@ s/a\{1\x61\}/x/
 0:6  - 0:10                     issue: syntax_issue
 0:6  - 0:10                       invalid_syntax
 0:6  - 0:10                         invalid_interval_character
-0:6  - 0:10                           character_escape `\\x61`
+0:6  - 0:10                           character_escape
+0:6  - 0:8                              escape_introducer `\\x`
+0:8  - 0:10                             argument: escape_argument `61`
 0:10 - 0:12                     closing: interval_close `\\}`
 0:12 - 0:13           separator: delimiter `/`
 0:13 - 0:14           replacement
@@ -715,7 +719,9 @@ s/a{1\x61}/x/
 0:5  - 0:9                      issue: syntax_issue
 0:5  - 0:9                        invalid_syntax
 0:5  - 0:9                          invalid_interval_character
-0:5  - 0:9                            character_escape `\\x61`
+0:5  - 0:9                            character_escape
+0:5  - 0:7                              escape_introducer `\\x`
+0:7  - 0:9                              argument: escape_argument `61`
 0:9  - 0:10                     closing: interval_close `}`
 0:10 - 0:11           separator: delimiter `/`
 0:11 - 0:12           replacement
@@ -2073,7 +2079,9 @@ s/a\b\{\c\
 0:7  - 0:10                 issue: syntax_issue
 0:7  - 0:10                   incomplete_syntax
 0:7  - 0:10                     invalid_control_escape
-0:7  - 0:10                       character_escape `\\c\\`
+0:7  - 0:10                       character_escape
+0:7  - 0:9                          escape_introducer `\\c`
+0:9  - 0:10                         argument: escape_argument `\\`
 0:10 - 0:10           issue: syntax_issue
 0:10 - 0:10             incomplete_syntax
 0:10 - 0:10               unterminated_regex
@@ -2108,7 +2116,9 @@ s/a\b\{\c\\
 0:5  - 0:7                        invalid_interval_syntax
 0:5  - 0:7                          escape `\\{`
 0:7  - 0:11                 regex_character
-0:7  - 0:11                   character_escape `\\c\\\\`
+0:7  - 0:11                   character_escape
+0:7  - 0:9                      escape_introducer `\\c`
+0:9  - 0:11                     argument: escape_argument `\\\\`
 0:11 - 0:11           issue: syntax_issue
 0:11 - 0:11             incomplete_syntax
 0:11 - 0:11               unterminated_regex
@@ -2144,7 +2154,10 @@ sca\b\{\d92\
 0:5  - 0:7                          escape `\\{`
 0:7  - 0:12                 issue: syntax_issue
 0:7  - 0:12                   incomplete_syntax
-0:7  - 0:12                     missing_escape_character `\\d92\\`
+0:7  - 0:12                     missing_escape_character
+0:7  - 0:9                        escape_introducer `\\d`
+0:9  - 0:11                       argument: escape_argument `92`
+0:11 - 0:12                       argument: escape_argument `\\`
 0:12 - 0:12           issue: syntax_issue
 0:12 - 0:12             incomplete_syntax
 0:12 - 0:12               unterminated_regex
@@ -2179,7 +2192,9 @@ s/a\b\{\d9
 0:5  - 0:7                        invalid_interval_syntax
 0:5  - 0:7                          escape `\\{`
 0:7  - 0:10                 regex_character
-0:7  - 0:10                   character_escape `\\d9`
+0:7  - 0:10                   character_escape
+0:7  - 0:9                      escape_introducer `\\d`
+0:9  - 0:10                     argument: escape_argument `9`
 0:10 - 0:10           issue: syntax_issue
 0:10 - 0:10             incomplete_syntax
 0:10 - 0:10               unterminated_regex
@@ -2214,7 +2229,9 @@ s2a\b\{\d9\
 0:5  - 0:7                        invalid_interval_syntax
 0:5  - 0:7                          escape `\\{`
 0:7  - 0:10                 regex_character
-0:7  - 0:10                   character_escape `\\d9`
+0:7  - 0:10                   character_escape
+0:7  - 0:9                      escape_introducer `\\d`
+0:9  - 0:10                     argument: escape_argument `9`
 0:10 - 0:11                 issue: syntax_issue
 0:10 - 0:11                   incomplete_syntax
 0:10 - 0:11                     missing_escape_character `\\`
@@ -2276,7 +2293,9 @@ s/\x7b2}/x/
 0:2  - 0:6                    issue: syntax_issue
 0:2  - 0:6                      invalid_syntax
 0:2  - 0:6                        invalid_regex_operator
-0:2  - 0:6                          character_escape `\\x7b`
+0:2  - 0:6                          character_escape
+0:2  - 0:4                            escape_introducer `\\x`
+0:4  - 0:6                            argument: escape_argument `7b`
 0:6  - 0:7                    count: interval_count
 0:6  - 0:7                      number `2`
 0:7  - 0:8                    closing: interval_close `}`
@@ -2310,7 +2329,10 @@ sDa{\x7\DDXD
 0:4  - 0:4                      issue: syntax_issue
 0:4  - 0:4                        invalid_syntax
 0:4  - 0:4                          missing_interval_count
-0:4  - 0:9                      closing: character_escape `\\x7\\D`
+0:4  - 0:9                      closing: character_escape
+0:4  - 0:6                        escape_introducer `\\x`
+0:6  - 0:7                        argument: escape_argument `7`
+0:7  - 0:9                        argument: escape_argument `\\D`
 0:9  - 0:10           separator: delimiter `D`
 0:10 - 0:11           replacement
 0:10 - 0:11             literal `X`
@@ -2337,7 +2359,10 @@ s/a\x5c\{/x/
 0:2  - 0:3                    literal `a`
 0:3  - 0:9                  repetition
 0:3  - 0:8                    operand: regex_character
-0:3  - 0:8                      character_escape `\\x5c\\`
+0:3  - 0:8                      character_escape
+0:3  - 0:5                        escape_introducer `\\x`
+0:5  - 0:7                        argument: escape_argument `5c`
+0:7  - 0:8                        argument: escape_argument `\\`
 0:8  - 0:9                    quantifier: interval
 0:8  - 0:9                      opening: interval_open `{`
 0:9  - 0:9                      issue: syntax_issue
@@ -2376,7 +2401,9 @@ s/a{\c\}/x/
 0:4  - 0:7                      issue: syntax_issue
 0:4  - 0:7                        invalid_syntax
 0:4  - 0:7                          invalid_control_escape
-0:4  - 0:7                            character_escape `\\c\\`
+0:4  - 0:7                            character_escape
+0:4  - 0:6                              escape_introducer `\\c`
+0:6  - 0:7                              argument: escape_argument `\\`
 0:7  - 0:8                      closing: interval_close `}`
 0:8  - 0:9            separator: delimiter `/`
 0:9  - 0:10           replacement
@@ -2479,7 +2506,9 @@ s/a\{\x5c/x/
 0:3  - 0:5                      opening: interval_open `\\{`
 0:5  - 0:9                      issue: syntax_issue
 0:5  - 0:9                        invalid_syntax
-0:5  - 0:9                          missing_escape_character `\\x5c`
+0:5  - 0:9                          missing_escape_character
+0:5  - 0:7                            escape_introducer `\\x`
+0:7  - 0:9                            argument: escape_argument `5c`
 0:9  - 0:9                      issue: syntax_issue
 0:9  - 0:9                        invalid_syntax
 0:9  - 0:9                          missing_closing_delimiter
@@ -2512,7 +2541,9 @@ s/a{\x5c/x/
 0:3  - 0:4                      opening: interval_open `{`
 0:4  - 0:8                      issue: syntax_issue
 0:4  - 0:8                        invalid_syntax
-0:4  - 0:8                          missing_escape_character `\\x5c`
+0:4  - 0:8                          missing_escape_character
+0:4  - 0:6                            escape_introducer `\\x`
+0:6  - 0:8                            argument: escape_argument `5c`
 0:8  - 0:8                      issue: syntax_issue
 0:8  - 0:8                        invalid_syntax
 0:8  - 0:8                          missing_closing_delimiter
@@ -2627,7 +2658,9 @@ Incomplete numeric escape in interval "\\x4" (GNU BRE)
 0:5 - 0:8                         issue: syntax_issue
 0:5 - 0:8                           invalid_syntax
 0:5 - 0:8                             invalid_interval_character
-0:5 - 0:8                               character_escape `\\x4`
+0:5 - 0:8                               character_escape
+0:5 - 0:7                                 escape_introducer `\\x`
+0:7 - 0:8                                 argument: escape_argument `4`
 0:8 - 0:8                         issue: syntax_issue
 0:8 - 0:8                           incomplete_syntax
 0:8 - 0:8                             missing_closing_delimiter
@@ -2666,7 +2699,9 @@ Incomplete numeric escape in interval "\\x4" (GNU ERE)
 0:4 - 0:7                         issue: syntax_issue
 0:4 - 0:7                           invalid_syntax
 0:4 - 0:7                             invalid_interval_character
-0:4 - 0:7                               character_escape `\\x4`
+0:4 - 0:7                               character_escape
+0:4 - 0:6                                 escape_introducer `\\x`
+0:6 - 0:7                                 argument: escape_argument `4`
 0:7 - 0:7                         issue: syntax_issue
 0:7 - 0:7                           incomplete_syntax
 0:7 - 0:7                             missing_closing_delimiter
@@ -2738,7 +2773,9 @@ s/a\b\{\c\p\}/x/
               issue: (syntax_issue
                 (invalid_syntax
                   (invalid_control_escape
-                    (character_escape))))
+                    (character_escape
+                      (escape_introducer)
+                      argument: (escape_argument)))))
               (regex_character
                 (literal))
               (regex_character
@@ -2773,7 +2810,9 @@ s/a\b\{\c\1\}/x/
               issue: (syntax_issue
                 (invalid_syntax
                   (invalid_control_escape
-                    (character_escape))))
+                    (character_escape
+                      (escape_introducer)
+                      argument: (escape_argument)))))
               (regex_character
                 (literal))
               (regex_character
@@ -2810,7 +2849,9 @@ s/a{1\x5
 0:5 - 0:8                     issue: syntax_issue
 0:5 - 0:8                       incomplete_syntax
 0:5 - 0:8                         invalid_interval_character
-0:5 - 0:8                           character_escape `\\x5`
+0:5 - 0:8                           character_escape
+0:5 - 0:7                             escape_introducer `\\x`
+0:7 - 0:8                             argument: escape_argument `5`
 0:8 - 0:8                     issue: syntax_issue
 0:8 - 0:8                       incomplete_syntax
 0:8 - 0:8                         missing_closing_delimiter

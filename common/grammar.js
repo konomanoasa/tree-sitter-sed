@@ -25,9 +25,10 @@ const tokens = [
   "end_of_input",
   "boundary",
   "block_close",
-  "nul_command",
+  "scanned_command",
   "comment",
   "directive",
+  "directive_name",
   "comment_tail",
   "comment_end",
   "opaque_end",
@@ -37,6 +38,7 @@ const tokens = [
   "invalid_zero",
   "address_gap",
   "first_address_gap",
+  "interrupted_range",
   "address_modifier",
   "regex_start",
   "invalid_address_prefix",
@@ -68,9 +70,6 @@ const tokens = [
   "incomplete_interval_character_encoded",
   "incomplete_interval_character_escaped",
   "term_nonempty",
-  "class_valid",
-  "class_invalid",
-  "class_incomplete",
   "literal",
   "escape",
   "character_escape",
@@ -102,6 +101,7 @@ const tokens = [
   "zero_occurrence",
   "unknown_flag",
   "pending_flag",
+  "escape_argument",
 ];
 
 const GLOBAL_FLAG = 1;
@@ -118,7 +118,36 @@ const issue = ($, id, outcome = "invalid") =>
   field("issue", alias($[`_${outcome}_${id}_issue`], $.syntax_issue));
 const invalidOrIncomplete = ($, id) =>
   choice(issue($, id), issue($, id, "incomplete"));
-const leaf = ($, token, name) => alias($[`_${token}`], $[name]);
+const leaf = ($, token, name) =>
+  alias(
+    $[name === "character_escape" ? `_${token}_spelling` : `_${token}`],
+    $[name],
+  );
+
+const escapeSpelling = ($, start) =>
+  choice(
+    start,
+    seq(
+      alias(start, $.escape_introducer),
+      repeat1(field("argument", alias($._escape_argument, $.escape_argument))),
+    ),
+  );
+
+const escapeRules = Object.fromEntries(
+  tokens
+    .filter(
+      (name) =>
+        name.endsWith("_encoded") ||
+        name.endsWith("character_escape") ||
+        name.endsWith("_control_escape") ||
+        name === "utf8_start" ||
+        name === "utf8_continuation",
+    )
+    .map((name) => [
+      `_${name}_spelling`,
+      ($) => escapeSpelling($, $[`_${name}`]),
+    ]),
+);
 const quotedSymbol = ($, name, type) =>
   choice(leaf($, name, type), leaf($, `${name}_encoded`, "character_escape"));
 const symbol = ($, name, type) =>
@@ -205,16 +234,6 @@ const issueDefinitions = [
     "modifier_on_empty_regexp",
   ],
   [
-    "unknown_character_class",
-    "invalid",
-    ($) => seq($._class_invalid, alias($._class_payload, $.class_name)),
-  ],
-  [
-    "unknown_character_class",
-    "incomplete",
-    ($) => seq($._class_incomplete, alias($._class_payload, $.class_name)),
-  ],
-  [
     "empty_interval",
     "invalid",
     ($) => $._interval_empty,
@@ -231,7 +250,7 @@ const issueDefinitions = [
   [
     "unknown_command",
     "invalid",
-    ($) => choice($._unknown_command, $._nul_command),
+    ($) => choice($._unknown_command, $._scanned_command),
   ],
   ["missing_command_separator", "invalid", ($) => $._missing_separator],
   ["invalid_delimiter", "invalid", ($) => $._invalid_delimiter],
@@ -284,7 +303,7 @@ const issueDefinitions = [
     ($) =>
       seq(
         symbol($, "misplaced_class_start", "compound_marker"),
-        alias($._class_payload, $.class_name),
+        $.class_name,
         symbol($, "term_close_marker", "compound_marker"),
       ),
   ],
@@ -303,8 +322,16 @@ const issueDefinitions = [
     "incomplete",
     ($) => symbol($, "incomplete_range_operator", "range_operator"),
   ],
-  ["missing_escape_character", "incomplete", ($) => $._incomplete_escape],
-  ["missing_escape_character", "invalid", ($) => $._invalid_escape],
+  [
+    "missing_escape_character",
+    "incomplete",
+    ($) => escapeSpelling($, $._incomplete_escape),
+  ],
+  [
+    "missing_escape_character",
+    "invalid",
+    ($) => escapeSpelling($, $._invalid_escape),
+  ],
   ["unterminated_regex", "incomplete", ($) => $._unterminated_regex_eof],
   ["unterminated_regex", "invalid", ($) => $._unterminated_regex_line],
   ["unterminated_operand", "incomplete", ($) => $._unterminated_operand_eof],
@@ -406,9 +433,9 @@ const requiredOpaque = ($, token, name) =>
     repeat(opaqueText($, token, name)),
     $._opaque_end,
   );
-const commentLine = ($, token, name) =>
+const commentLine = ($, ...prefix) =>
   seq(
-    leaf($, token, name),
+    ...prefix,
     repeat(opaqueText($, "comment_tail", "comment_text")),
     $._comment_end,
   );
@@ -453,19 +480,14 @@ const compoundTerm = ($, opening, closing, name, content) =>
   seq(
     symbol($, opening, opening),
     symbol($, "term_open_marker", "compound_marker"),
-    field(name, content),
-    compoundClose($, closing),
-  );
-const elementTerm = ($, opening, closing) =>
-  compoundTerm(
-    $,
-    opening,
-    closing,
-    "element",
-    choice(
-      seq($._term_nonempty, $.collating_element),
-      invalidOrIncomplete($, "missing_bracket_element"),
+    field(
+      name,
+      choice(
+        seq($._term_nonempty, content),
+        invalidOrIncomplete($, "missing_bracket_element"),
+      ),
     ),
+    compoundClose($, closing),
   );
 const substitutionTail = ($, flags) => [
   field("separator", closingDelimiter($, "pattern_end", "unterminated_regex")),
@@ -542,6 +564,7 @@ export default function defineGrammar(name) {
             optional(alias($._root_commands, $.command_list)),
           ),
         ),
+      ...escapeRules,
       _directed_commands: ($) => seq($.directive, optional($._root_commands)),
       _root_commands: ($) =>
         seq(
@@ -652,17 +675,18 @@ export default function defineGrammar(name) {
           step($, leaf($, "zero_number", "number")),
         ),
       _address_tail: ($) =>
-        seq(
-          alias(",", $.address_separator),
-          choice(
-            alias($._range_end_address, $.address),
-            $.relative_address,
-            invalidOrIncomplete($, "missing_address"),
-            $._decode_boundary,
+        choice(
+          leaf($, "interrupted_range", "address_separator"),
+          seq(
+            alias(",", $.address_separator),
+            choice(
+              alias($._range_end_address, $.address),
+              $.relative_address,
+              invalidOrIncomplete($, "missing_address"),
+            ),
           ),
         ),
       address: addressForms,
-      // Separate symbols expose `0` role changes in changed ranges.
       _range_end_address: addressForms,
       _regex_only_address: ($) => $.regex_address,
       _zero_address: ($) => alias($._zero_line_address, $.line_address),
@@ -820,11 +844,16 @@ export default function defineGrammar(name) {
           ),
         ),
       write_flag: ($) => seq(leaf($, "write_flag", "flag"), fileOperand($)),
+      replacement_reference: ($) =>
+        seq(
+          alias($._backreference, "\\"),
+          field("group", alias($._escape_argument, $.group_number)),
+        ),
       replacement: ($) =>
         repeat1(
           choice(
             $._operand_piece,
-            leaf($, "backreference", "replacement_reference"),
+            $.replacement_reference,
             leaf($, "match_reference", "matched_text_reference"),
             leaf($, "case_conversion", "case_conversion"),
           ),
@@ -863,8 +892,13 @@ export default function defineGrammar(name) {
           leaf($, "line_continuation", "line_continuation"),
           ...escapeIssues($),
         ),
-      comment: ($) => commentLine($, "comment", "comment_text"),
-      directive: ($) => commentLine($, "directive", "directive_text"),
+      comment: ($) => commentLine($, alias($._comment, "#")),
+      directive: ($) =>
+        commentLine(
+          $,
+          alias($._directive, "#"),
+          leaf($, "directive_name", "directive_text"),
+        ),
       regular_expression: ($) => field("body", $.alternation),
       alternation: ($) =>
         choice(
@@ -919,7 +953,13 @@ export default function defineGrammar(name) {
       regex_character_class: ($) =>
         quotedSymbol($, "regex_class_escape", "regex_operator"),
       backreference: ($) =>
-        quotedSymbol($, "regex_backreference", "regex_reference"),
+        seq(
+          choice(
+            alias($._regex_backreference, "\\"),
+            leaf($, "regex_backreference_encoded", "character_escape"),
+          ),
+          field("group", symbol($, "reference_number", "group_number")),
+        ),
       group: ($) =>
         seq(
           field("opening", symbol($, "group_open", "group_open")),
@@ -1027,24 +1067,26 @@ export default function defineGrammar(name) {
       },
       _range_endpoint: ($) => rangeEndpoint($, "invalid"),
       _pending_range_start: ($) => rangeEndpoint($, "incomplete"),
-      _class_payload: ($) => termPayload($, "class_name_text"),
+      class_name: ($) => termPayload($, "class_name_text"),
       collating_element: ($) => termPayload($, "collating_text"),
       character_class: ($) =>
+        compoundTerm($, "class_open", "class_close", "name", $.class_name),
+      collating_symbol: ($) =>
         compoundTerm(
           $,
-          "class_open",
-          "class_close",
-          "name",
-          choice(
-            seq($._class_valid, alias($._class_payload, $.class_name)),
-            invalidOrIncomplete($, "unknown_character_class"),
-            invalidOrIncomplete($, "missing_bracket_element"),
-          ),
+          "collating_open",
+          "collating_close",
+          "element",
+          $.collating_element,
         ),
-      collating_symbol: ($) =>
-        elementTerm($, "collating_open", "collating_close"),
       equivalence_class: ($) =>
-        elementTerm($, "equivalence_open", "equivalence_close"),
+        compoundTerm(
+          $,
+          "equivalence_open",
+          "equivalence_close",
+          "element",
+          $.collating_element,
+        ),
       _unknown_command: () => /[^ \t\n;{}abcdDeFgGhHilnNpPqQrRstTvwWxyz=:]/,
       ...flagRules(),
       ...defineIssueRules(issueDefinitions),

@@ -38,7 +38,9 @@ s/{2}/x/;s/\x2a/x/;s/\x29/x/
               (syntax_issue
                 (invalid_syntax
                   (invalid_regex_operator
-                    (character_escape)))))))
+                    (character_escape
+                      (escape_introducer)
+                      (escape_argument))))))))
         (delimiter)
         (replacement
           (literal))
@@ -54,7 +56,9 @@ s/{2}/x/;s/\x2a/x/;s/\x29/x/
               (syntax_issue
                 (invalid_syntax
                   (unmatched_group_close
-                    (character_escape)))))))
+                    (character_escape
+                      (escape_introducer)
+                      (escape_argument))))))))
         (delimiter)
         (replacement
           (literal))
@@ -115,7 +119,8 @@ s/\(a\)\1/x/
 0:4  - 0:5                            literal `a`
 0:5  - 0:7                    closing: group_close `\\)`
 0:7  - 0:9                  backreference
-0:7  - 0:9                    regex_reference `\\1`
+0:7  - 0:8                    "\\"
+0:8  - 0:9                    group: group_number `1`
 0:9  - 0:10           separator: delimiter `/`
 0:10 - 0:11           replacement
 0:10 - 0:11             literal `x`
@@ -150,7 +155,8 @@ s/(a)\1/x/
 0:3  - 0:4                            literal `a`
 0:4  - 0:5                    closing: group_close `)`
 0:5  - 0:7                  backreference
-0:5  - 0:7                    regex_reference `\\1`
+0:5  - 0:6                    "\\"
+0:6  - 0:7                    group: group_number `1`
 0:7  - 0:8            separator: delimiter `/`
 0:8  - 0:9            replacement
 0:8  - 0:9              literal `x`
@@ -516,7 +522,10 @@ s/\x5c)/x/
 0:2  - 0:7                  issue: syntax_issue
 0:2  - 0:7                    invalid_syntax
 0:2  - 0:7                      unmatched_group_close
-0:2  - 0:7                        character_escape `\\x5c)`
+0:2  - 0:7                        character_escape
+0:2  - 0:4                          escape_introducer `\\x`
+0:4  - 0:6                          argument: escape_argument `5c`
+0:6  - 0:7                          argument: escape_argument `)`
 0:7  - 0:8            separator: delimiter `/`
 0:8  - 0:9            replacement
 0:8  - 0:9              literal `x`
@@ -542,7 +551,9 @@ s/\x29/x/
 0:2 - 0:6                 issue: syntax_issue
 0:2 - 0:6                   invalid_syntax
 0:2 - 0:6                     unmatched_group_close
-0:2 - 0:6                       character_escape `\\x29`
+0:2 - 0:6                       character_escape
+0:2 - 0:4                         escape_introducer `\\x`
+0:4 - 0:6                         argument: escape_argument `29`
 0:6 - 0:7           separator: delimiter `/`
 0:7 - 0:8           replacement
 0:7 - 0:8             literal `x`
@@ -567,7 +578,9 @@ Encoded group closer at EOF \o51 (GNU BRE)
 0:1 - 0:5                 body: alternation
 0:1 - 0:5                   regex_branch
 0:1 - 0:5                     regex_character
-0:1 - 0:5                       character_escape `\\o51`
+0:1 - 0:5                       character_escape
+0:1 - 0:3                         escape_introducer `\\o`
+0:3 - 0:5                         argument: escape_argument `51`
 0:5 - 0:5               issue: syntax_issue
 0:5 - 0:5                 incomplete_syntax
 0:5 - 0:5                   unterminated_regex
@@ -596,7 +609,9 @@ Encoded group closer at EOF \o51 (GNU ERE)
 0:1 - 0:5                     issue: syntax_issue
 0:1 - 0:5                       incomplete_syntax
 0:1 - 0:5                         unmatched_group_close
-0:1 - 0:5                           character_escape `\\o51`
+0:1 - 0:5                           character_escape
+0:1 - 0:3                             escape_introducer `\\o`
+0:3 - 0:5                             argument: escape_argument `51`
 0:5 - 0:5               issue: syntax_issue
 0:5 - 0:5                 incomplete_syntax
 0:5 - 0:5                   unterminated_regex
@@ -623,7 +638,9 @@ Encoded group closer at EOF \x29 (GNU BRE)
 0:1 - 0:5                 body: alternation
 0:1 - 0:5                   regex_branch
 0:1 - 0:5                     regex_character
-0:1 - 0:5                       character_escape `\\x29`
+0:1 - 0:5                       character_escape
+0:1 - 0:3                         escape_introducer `\\x`
+0:3 - 0:5                         argument: escape_argument `29`
 0:5 - 0:5               issue: syntax_issue
 0:5 - 0:5                 incomplete_syntax
 0:5 - 0:5                   unterminated_regex
@@ -652,7 +669,9 @@ Encoded group closer at EOF \x29 (GNU ERE)
 0:1 - 0:5                     issue: syntax_issue
 0:1 - 0:5                       invalid_syntax
 0:1 - 0:5                         unmatched_group_close
-0:1 - 0:5                           character_escape `\\x29`
+0:1 - 0:5                           character_escape
+0:1 - 0:3                             escape_introducer `\\x`
+0:3 - 0:5                             argument: escape_argument `29`
 0:5 - 0:5               issue: syntax_issue
 0:5 - 0:5                 incomplete_syntax
 0:5 - 0:5                   unterminated_regex
@@ -766,7 +785,9 @@ s/\x2a/x/
 0:2 - 0:6                 issue: syntax_issue
 0:2 - 0:6                   invalid_syntax
 0:2 - 0:6                     invalid_regex_operator
-0:2 - 0:6                       character_escape `\\x2a`
+0:2 - 0:6                       character_escape
+0:2 - 0:4                         escape_introducer `\\x`
+0:4 - 0:6                         argument: escape_argument `2a`
 0:6 - 0:7           separator: delimiter `/`
 0:7 - 0:8           replacement
 0:7 - 0:8             literal `x`

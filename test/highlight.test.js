@@ -174,7 +174,8 @@ const cases = [
       [0, 1, "keyword"],
       [1, 2, "label"],
       [3, 4, "keyword"],
-      [4, 7, "comment"],
+      [4, 5, "comment"],
+      [5, 7, "comment"],
     ],
   },
   {
@@ -208,6 +209,27 @@ const cases = [
     ],
   },
   {
+    name: "reference symbols preserve escapes for encoded backslashes and delimiter digits",
+    source: String.raw`s3\1\x5c2\x5c\33\1&3`,
+    ranges: [
+      [0, 1, "keyword"],
+      [1, 2, "punctuation.delimiter"],
+      [2, 3, "string.special.symbol"],
+      [3, 4, "string.special.symbol"],
+      [4, 6, "string.escape"],
+      [6, 8, "string.escape"],
+      [8, 9, "string.special.symbol"],
+      [9, 11, "string.escape"],
+      [11, 13, "string.escape"],
+      [13, 15, "string.escape"],
+      [15, 16, "punctuation.delimiter"],
+      [16, 17, "string.special.symbol"],
+      [17, 18, "string.special.symbol"],
+      [18, 19, "string.special.symbol"],
+      [19, 20, "punctuation.delimiter"],
+    ],
+  },
+  {
     name: "numeric escapes keep escape captures",
     source: "s/\\x5ba\\x5d/b/",
     ranges: [
@@ -233,7 +255,8 @@ const cases = [
     name: "directive and comment body",
     source: "#n hi\n",
     ranges: [
-      [0, 2, "keyword.directive"],
+      [0, 1, "keyword.directive"],
+      [1, 2, "keyword.directive"],
       [2, 5, "comment"],
     ],
   },

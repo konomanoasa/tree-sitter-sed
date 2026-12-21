@@ -52,7 +52,7 @@ static void rewind_to_end(Input *input) {
 
 static void check_regex_restoration(
   const char *source,
-  const enum TokenType *expected,
+  const enum Token *expected,
   size_t count
 ) {
   Scanner scanner = {0};
@@ -64,7 +64,11 @@ static void check_regex_restoration(
   rewind_to_end(&input);
   for (size_t i = 0; i < sizeof(valid) / sizeof(valid[0]); i++) valid[i] = true;
   valid[ERROR_SENTINEL] = false;
+  bool reference = false;
   for (size_t i = 0; i < count; i++) {
+    valid[REFERENCE_NUMBER] = reference;
+    valid[REFERENCE_NUMBER_ENCODED] = reference;
+    valid[REFERENCE_NUMBER_ESCAPED] = reference;
     char state[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
     unsigned length = serialize(&scanner, state);
     assert(length <= sizeof(state));
@@ -74,6 +78,9 @@ static void check_regex_restoration(
     assert(scan(&scanner, &input.lexer, valid));
     assert(scan(&restored, &replay.lexer, valid));
     assert(input.lexer.result_symbol == expected[i]);
+    if (expected[i] != ESCAPE_ARGUMENT)
+      reference = expected[i] == REGEX_BACKREFERENCE ||
+        expected[i] == REGEX_BACKREFERENCE_ENCODED;
     assert(replay.lexer.result_symbol == input.lexer.result_symbol);
     assert(replay.offset == input.offset);
     assert(replay.end == input.end);
@@ -91,10 +98,40 @@ static void check_regex_restoration(
 }
 
 static void test_regex_state_restoration(void) {
-  const enum TokenType bracket[] = {
+  const enum Token reference[] = {
+    REGEX_BACKREFERENCE_ENCODED,
+    ESCAPE_ARGUMENT,
+    REFERENCE_NUMBER,
+    REGEX_BACKREFERENCE,
+    REFERENCE_NUMBER,
+    PATTERN_END
+  };
+  check_regex_restoration(
+    "/\\x5c1\\2/",
+    reference,
+    sizeof(reference) / sizeof(reference[0])
+  );
+  const enum Token escaped_reference[] = {
+    REGEX_BACKREFERENCE_ENCODED,
+    ESCAPE_ARGUMENT,
+    REFERENCE_NUMBER_ESCAPED,
+    REGEX_BACKREFERENCE_ENCODED,
+    ESCAPE_ARGUMENT,
+    REFERENCE_NUMBER_ENCODED,
+    ESCAPE_ARGUMENT,
+    PATTERN_END
+  };
+  check_regex_restoration(
+    "1\\x5c\\1\\x5c\\x321",
+    escaped_reference,
+    sizeof(escaped_reference) / sizeof(escaped_reference[0])
+  );
+  const enum Token bracket[] = {
     BRACKET_OPEN_ENCODED,
+    ESCAPE_ARGUMENT,
     BRACKET_CHARACTER,
     BRACKET_CLOSE_ENCODED,
+    ESCAPE_ARGUMENT,
     QUANTIFIER,
     PATTERN_END
   };
@@ -103,10 +140,11 @@ static void test_regex_state_restoration(void) {
     bracket,
     sizeof(bracket) / sizeof(bracket[0])
   );
-  const enum TokenType host_bracket[] = {
+  const enum Token host_bracket[] = {
     BRACKET_OPEN,
     BRACKET_CHARACTER,
     BRACKET_CLOSE_ENCODED,
+    ESCAPE_ARGUMENT,
     REGEX_CHARACTER,
     REGEX_CHARACTER,
     PATTERN_END
@@ -116,16 +154,14 @@ static void test_regex_state_restoration(void) {
     host_bracket,
     sizeof(host_bracket) / sizeof(host_bracket[0])
   );
-  const enum TokenType control_bracket[] = {
-    REGEX_CHARACTER_ESCAPE,
-    PATTERN_END
-  };
+  const enum Token control_bracket[] =
+    {REGEX_CHARACTER_ESCAPE, ESCAPE_ARGUMENT, PATTERN_END};
   check_regex_restoration(
     "[\\c[[",
     control_bracket,
     sizeof(control_bracket) / sizeof(control_bracket[0])
   );
-  const enum TokenType misplaced[] = {
+  const enum Token misplaced[] = {
     BRACKET_OPEN,
     MISPLACED_CLASS_START,
     TERM_TEXT,
@@ -138,29 +174,37 @@ static void test_regex_state_restoration(void) {
     misplaced,
     sizeof(misplaced) / sizeof(misplaced[0])
   );
-  const enum TokenType utf8[] =
-    {UTF8_START, UTF8_CONTINUATION, QUANTIFIER, PATTERN_END};
+  const enum Token utf8[] = {
+    UTF8_START,
+    ESCAPE_ARGUMENT,
+    UTF8_CONTINUATION,
+    ESCAPE_ARGUMENT,
+    QUANTIFIER,
+    PATTERN_END
+  };
   check_regex_restoration(
     "/\\xce\\xa3*/",
     utf8,
     sizeof(utf8) / sizeof(utf8[0])
   );
-  const enum TokenType group[] =
+  const enum Token group[] =
     {GROUP_OPEN, REGEX_CHARACTER, GROUP_CLOSE, PATTERN_END};
   check_regex_restoration(
     SED_EXTENDED ? "/(a)/" : "/\\(a\\)/",
     group,
     sizeof(group) / sizeof(group[0])
   );
-  const enum TokenType lookahead[] =
+  const enum Token lookahead[] =
     {REGEX_ANCHOR, ALTERNATION, REGEX_CHARACTER, PATTERN_END};
   check_regex_restoration(
     SED_EXTENDED ? "/$|a/" : "/$\\|a/",
     lookahead,
     sizeof(lookahead) / sizeof(lookahead[0])
   );
-  const enum TokenType paired_backslash[] = {
+  const enum Token paired_backslash[] = {
     REGEX_CHARACTER_ESCAPE,
+    ESCAPE_ARGUMENT,
+    ESCAPE_ARGUMENT,
     REGEX_ESCAPE,
     REGEX_CHARACTER,
     REGEX_CHARACTER,
@@ -171,21 +215,21 @@ static void test_regex_state_restoration(void) {
     paired_backslash,
     sizeof(paired_backslash) / sizeof(paired_backslash[0])
   );
-  const enum TokenType control_pair[] =
-    {REGEX_CHARACTER_ESCAPE, REGEX_DOT, PATTERN_END};
+  const enum Token control_pair[] =
+    {REGEX_CHARACTER_ESCAPE, ESCAPE_ARGUMENT, REGEX_DOT, PATTERN_END};
   check_regex_restoration(
     "/\\c\\\\./",
     control_pair,
     sizeof(control_pair) / sizeof(control_pair[0])
   );
-  const enum TokenType control_delimiter[] =
+  const enum Token control_delimiter[] =
     {REGEX_ESCAPE, REGEX_ESCAPE, PATTERN_END};
   check_regex_restoration(
     "c\\c\\.c",
     control_delimiter,
     sizeof(control_delimiter) / sizeof(control_delimiter[0])
   );
-  const enum TokenType boundary_interval[] = {
+  const enum Token boundary_interval[] = {
     REGEX_CHARACTER,
     REGEX_BOUNDARY,
     SED_EXTENDED ? REGEX_ESCAPE : INVALID_INTERVAL_SYNTAX,
@@ -196,23 +240,33 @@ static void test_regex_state_restoration(void) {
     boundary_interval,
     sizeof(boundary_interval) / sizeof(boundary_interval[0])
   );
-  const enum TokenType escaped_digit[] = {REGEX_CHARACTER_ESCAPE, PATTERN_END};
+  const enum Token escaped_digit[] =
+    {REGEX_CHARACTER_ESCAPE, ESCAPE_ARGUMENT, PATTERN_END};
   check_regex_restoration(
     "5\\x\\55",
     escaped_digit,
     sizeof(escaped_digit) / sizeof(escaped_digit[0])
   );
-  const enum TokenType unused_backslash[] =
-    {REGEX_CHARACTER_ESCAPE, REGEX_BACKREFERENCE, PATTERN_END};
+  const enum Token unused_backslash[] = {
+    REGEX_CHARACTER_ESCAPE,
+    ESCAPE_ARGUMENT,
+    REGEX_BACKREFERENCE,
+    REFERENCE_NUMBER,
+    PATTERN_END
+  };
   check_regex_restoration(
     "5\\x6\\65",
     unused_backslash,
     sizeof(unused_backslash) / sizeof(unused_backslash[0])
   );
-  const enum TokenType escaped_bracket[] = {
+  const enum Token escaped_bracket[] = {
     BRACKET_OPEN_ENCODED,
+    ESCAPE_ARGUMENT,
+    ESCAPE_ARGUMENT,
     BRACKET_CHARACTER,
     BRACKET_CLOSE_ENCODED,
+    ESCAPE_ARGUMENT,
+    ESCAPE_ARGUMENT,
     PATTERN_END
   };
   check_regex_restoration(
@@ -220,7 +274,7 @@ static void test_regex_state_restoration(void) {
     escaped_bracket,
     sizeof(escaped_bracket) / sizeof(escaped_bracket[0])
   );
-  const enum TokenType backslash_delimiter[] = {REGEX_CHARACTER, PATTERN_END};
+  const enum Token backslash_delimiter[] = {REGEX_CHARACTER, PATTERN_END};
   check_regex_restoration(
     "\\a\\",
     backslash_delimiter,
@@ -229,7 +283,7 @@ static void test_regex_state_restoration(void) {
 }
 
 static Scanner
-scan_source(const char *source, enum TokenType start, enum Mode mode) {
+scan_source(const char *source, enum Token start, enum Mode mode) {
   Scanner scanner = {0};
   Input input = input_for(source, strlen(source));
   bool valid[TOKEN_COUNT] = {false};
@@ -280,7 +334,7 @@ static void test_construct_end_resets_state(void) {
 static void test_nul_is_a_regex_character(void) {
   const char source[] = "/\0/";
   const struct {
-    enum TokenType token;
+    enum Token token;
     size_t end;
   } expected[] = {{PATTERN_START, 1}, {REGEX_CHARACTER, 2}, {PATTERN_END, 3}};
   Scanner scanner = {0};
@@ -296,7 +350,38 @@ static void test_nul_is_a_regex_character(void) {
   assert(input.offset == input.size);
 }
 
+static void test_comment_restoration(void) {
+  for (unsigned initial = 0; initial < 2; ++initial) {
+    Input input = input_for("#n text\n", 8);
+    Scanner scanner = {0};
+    bool valid[TOKEN_COUNT] = {[COMMENT] = true, [DIRECTIVE] = initial};
+    assert(scan(&scanner, &input.lexer, valid));
+    assert(input.lexer.result_symbol == (initial ? DIRECTIVE : COMMENT));
+    assert(input.end == 1);
+    rewind_to_end(&input);
+    char state[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+    unsigned length = serialize(&scanner, state);
+    Scanner restored = {0};
+    deserialize(&restored, state, length);
+    valid[COMMENT_TAIL] = true;
+    if (initial) {
+      valid[DIRECTIVE_NAME] = true;
+      assert(scan(&restored, &input.lexer, valid));
+      assert(input.lexer.result_symbol == DIRECTIVE_NAME && input.end == 2);
+      rewind_to_end(&input);
+      valid[DIRECTIVE_NAME] = false;
+    }
+    assert(scan(&restored, &input.lexer, valid));
+    assert(input.lexer.result_symbol == COMMENT_TAIL && input.end == 7);
+    rewind_to_end(&input);
+    valid[COMMENT_END] = true;
+    assert(scan(&restored, &input.lexer, valid));
+    assert(input.lexer.result_symbol == COMMENT_END && input.end == 7);
+  }
+}
+
 int main(void) {
+  test_comment_restoration();
   test_regex_state_restoration();
   test_construct_end_resets_state();
   test_nul_is_a_regex_character();

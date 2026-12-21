@@ -128,4 +128,5 @@ v#comment
 0:0 - 0:1         version_command
 0:0 - 0:1           name: command_name `v`
 0:1 - 0:9       comment
-0:1 - 0:9         comment_text `#comment`
+0:1 - 0:2         "#"
+0:2 - 0:9         comment_text `comment`

@@ -21,7 +21,9 @@ s/[:\x3a:]/x/
 0:3  - 0:4                    bracket_character
 0:3  - 0:4                      literal `:`
 0:4  - 0:8                    bracket_character
-0:4  - 0:8                      character_escape `\\x3a`
+0:4  - 0:8                      character_escape
+0:4  - 0:6                        escape_introducer `\\x`
+0:6  - 0:8                        argument: escape_argument `3a`
 0:8  - 0:9                    bracket_character
 0:8  - 0:9                      literal `:`
 0:9  - 0:10                   closing: bracket_close `]`
@@ -54,7 +56,9 @@ s/[[:\x61lpha:]]/x/
 0:3  - 0:4                      class_open `[`
 0:4  - 0:5                      compound_marker `:`
 0:5  - 0:13                     name: class_name
-0:5  - 0:9                        character_escape `\\x61`
+0:5  - 0:9                        character_escape
+0:5  - 0:7                          escape_introducer `\\x`
+0:7  - 0:9                          argument: escape_argument `61`
 0:9  - 0:13                       class_name_text `lpha`
 0:13 - 0:14                     compound_marker `:`
 0:14 - 0:15                     class_close `]`
@@ -85,7 +89,9 @@ s/[\x5c*]/x/
 0:2  - 0:9                  bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
 0:3  - 0:7                    bracket_character
-0:3  - 0:7                      character_escape `\\x5c`
+0:3  - 0:7                      character_escape
+0:3  - 0:5                        escape_introducer `\\x`
+0:5  - 0:7                        argument: escape_argument `5c`
 0:7  - 0:8                    bracket_character
 0:7  - 0:8                      literal `*`
 0:8  - 0:9                    closing: bracket_close `]`
@@ -181,8 +187,12 @@ s/[\xce\xa3]/x/
 0:2  - 0:12                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
 0:3  - 0:11                   bracket_character
-0:3  - 0:7                      character_escape `\\xce`
-0:7  - 0:11                     character_escape `\\xa3`
+0:3  - 0:7                      character_escape
+0:3  - 0:5                        escape_introducer `\\x`
+0:5  - 0:7                        argument: escape_argument `ce`
+0:7  - 0:11                     character_escape
+0:7  - 0:9                        escape_introducer `\\x`
+0:9  - 0:11                       argument: escape_argument `a3`
 0:11 - 0:12                   closing: bracket_close `]`
 0:12 - 0:13           separator: delimiter `/`
 0:13 - 0:14           replacement
@@ -208,7 +218,9 @@ s/\x5b\/]/x/
 0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:9                  bracket_expression
-0:2  - 0:6                    opening: character_escape `\\x5b`
+0:2  - 0:6                    opening: character_escape
+0:2  - 0:4                      escape_introducer `\\x`
+0:4  - 0:6                      argument: escape_argument `5b`
 0:6  - 0:8                    bracket_character
 0:6  - 0:8                      escape `\\/`
 0:8  - 0:9                    closing: bracket_close `]`
@@ -236,7 +248,9 @@ s]\x5ba\]]x]
 0:2  - 0:9              body: alternation
 0:2  - 0:9                regex_branch
 0:2  - 0:9                  bracket_expression
-0:2  - 0:6                    opening: character_escape `\\x5b`
+0:2  - 0:6                    opening: character_escape
+0:2  - 0:4                      escape_introducer `\\x`
+0:4  - 0:6                      argument: escape_argument `5b`
 0:6  - 0:7                    bracket_character
 0:6  - 0:7                      literal `a`
 0:7  - 0:9                    closing: escape `\\]`
@@ -264,15 +278,23 @@ s:\x5b\x5b\:alpha\:\x5d\x5d:x:
 0:2  - 0:27             body: alternation
 0:2  - 0:27               regex_branch
 0:2  - 0:27                 bracket_expression
-0:2  - 0:6                    opening: character_escape `\\x5b`
+0:2  - 0:6                    opening: character_escape
+0:2  - 0:4                      escape_introducer `\\x`
+0:4  - 0:6                      argument: escape_argument `5b`
 0:6  - 0:23                   character_class
-0:6  - 0:10                     character_escape `\\x5b`
+0:6  - 0:10                     character_escape
+0:6  - 0:8                        escape_introducer `\\x`
+0:8  - 0:10                       argument: escape_argument `5b`
 0:10 - 0:12                     escape `\\:`
 0:12 - 0:17                     name: class_name
 0:12 - 0:17                       class_name_text `alpha`
 0:17 - 0:19                     escape `\\:`
-0:19 - 0:23                     character_escape `\\x5d`
-0:23 - 0:27                   closing: character_escape `\\x5d`
+0:19 - 0:23                     character_escape
+0:19 - 0:21                       escape_introducer `\\x`
+0:21 - 0:23                       argument: escape_argument `5d`
+0:23 - 0:27                   closing: character_escape
+0:23 - 0:25                     escape_introducer `\\x`
+0:25 - 0:27                     argument: escape_argument `5d`
 0:27 - 0:28           separator: delimiter `:`
 0:28 - 0:29           replacement
 0:28 - 0:29             literal `x`
@@ -297,10 +319,16 @@ s5\x\5ba\x\5d5X5
 0:2  - 0:13             body: alternation
 0:2  - 0:13               regex_branch
 0:2  - 0:13                 bracket_expression
-0:2  - 0:7                    opening: character_escape `\\x\\5b`
+0:2  - 0:7                    opening: character_escape
+0:2  - 0:4                      escape_introducer `\\x`
+0:4  - 0:6                      argument: escape_argument `\\5`
+0:6  - 0:7                      argument: escape_argument `b`
 0:7  - 0:8                    bracket_character
 0:7  - 0:8                      literal `a`
-0:8  - 0:13                   closing: character_escape `\\x\\5d`
+0:8  - 0:13                   closing: character_escape
+0:8  - 0:10                     escape_introducer `\\x`
+0:10 - 0:12                     argument: escape_argument `\\5`
+0:12 - 0:13                     argument: escape_argument `d`
 0:13 - 0:14           separator: delimiter `5`
 0:14 - 0:15           replacement
 0:14 - 0:15             literal `X`
@@ -362,7 +390,9 @@ s$\$$x$
                 (bracket_open)
                 (bracket_character
                   (literal))
-                (character_escape))
+                (character_escape
+                  (escape_introducer)
+                  (escape_argument)))
               (regex_character
                 (literal))
               (regex_character
@@ -380,7 +410,9 @@ s$\$$x$
           (alternation
             (regex_branch
               (bracket_expression
-                (character_escape)
+                (character_escape
+                  (escape_introducer)
+                  (escape_argument))
                 (syntax_issue
                   (invalid_syntax
                     (missing_bracket_element)))
@@ -400,7 +432,9 @@ s$\$$x$
           (alternation
             (regex_branch
               (regex_character
-                (character_escape)))))
+                (character_escape
+                  (escape_introducer)
+                  (escape_argument))))))
         (delimiter)
         (replacement
           (literal))
@@ -454,9 +488,13 @@ sx\c\\\\x5bxYx
 0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:6                  regex_character
-0:2  - 0:6                    character_escape `\\c\\\\`
+0:2  - 0:6                    character_escape
+0:2  - 0:4                      escape_introducer `\\c`
+0:4  - 0:6                      argument: escape_argument `\\\\`
 0:6  - 0:11                 bracket_expression
-0:6  - 0:11                   opening: character_escape `\\\\x5b`
+0:6  - 0:11                   opening: character_escape
+0:6  - 0:9                      escape_introducer `\\\\x`
+0:9  - 0:11                     argument: escape_argument `5b`
 0:11 - 0:11                   issue: syntax_issue
 0:11 - 0:11                     invalid_syntax
 0:11 - 0:11                       missing_bracket_element
@@ -487,9 +525,13 @@ st\x5b\c\\\tQt
 0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:11                 bracket_expression
-0:2  - 0:6                    opening: character_escape `\\x5b`
+0:2  - 0:6                    opening: character_escape
+0:2  - 0:4                      escape_introducer `\\x`
+0:4  - 0:6                      argument: escape_argument `5b`
 0:6  - 0:10                   bracket_character
-0:6  - 0:10                     character_escape `\\c\\\\`
+0:6  - 0:10                     character_escape
+0:6  - 0:8                        escape_introducer `\\c`
+0:8  - 0:10                       argument: escape_argument `\\\\`
 0:10 - 0:11                   bracket_character
 0:10 - 0:11                     literal `\\`
 0:11 - 0:11                   issue: syntax_issue
@@ -604,7 +646,7 @@ s/[\c
 0:5 - 0:6         `\n`
 
 ==================
-Unknown class prefix remains invalid before a failed control escape
+A failed control escape in an unknown class name keeps its own issue
 :language(sed)
 :language(sed_ere)
 ==================
@@ -625,16 +667,15 @@ s/[[:z\c\p:]]/x/
                 (character_class
                   (class_open)
                   (compound_marker)
-                  issue: (syntax_issue
-                    (invalid_syntax
-                      (unknown_character_class
-                        (class_name
-                          (class_name_text)
-                          issue: (syntax_issue
-                            (invalid_syntax
-                              (invalid_control_escape
-                                (character_escape))))
-                          (class_name_text)))))
+                  name: (class_name
+                    (class_name_text)
+                    issue: (syntax_issue
+                      (invalid_syntax
+                        (invalid_control_escape
+                          (character_escape
+                            (escape_introducer)
+                            argument: (escape_argument)))))
+                    (class_name_text))
                   (compound_marker)
                   (class_close))
                 closing: (bracket_close)))))
@@ -670,7 +711,9 @@ s/[[:al\c\pha:]]/x/
                     issue: (syntax_issue
                       (invalid_syntax
                         (invalid_control_escape
-                          (character_escape))))
+                          (character_escape
+                            (escape_introducer)
+                            argument: (escape_argument)))))
                     (class_name_text))
                   (compound_marker)
                   (class_close))
@@ -735,7 +778,9 @@ s/\x5e[[:alpha:]a-z]*/\U&\E/g
           body: (alternation
             (regex_branch
               (anchor
-                (character_escape))
+                (character_escape
+                  (escape_introducer)
+                  argument: (escape_argument)))
               (repetition
                 operand: (bracket_expression
                   opening: (bracket_open)
@@ -866,7 +911,9 @@ An encoded middle hyphen is the operator of the separate range
 0:3  - 0:9                        range
 0:3  - 0:4                          start: bracket_character
 0:3  - 0:4                            literal `-`
-0:4  - 0:8                          operator: character_escape `\\x2d`
+0:4  - 0:8                          operator: character_escape
+0:4  - 0:6                            escape_introducer `\\x`
+0:6  - 0:8                            argument: escape_argument `2d`
 0:8  - 0:9                          end: bracket_character
 0:8  - 0:9                            literal `-`
 0:9  - 0:10                       bracket_character
@@ -936,7 +983,9 @@ s/[a-\x5d]/x/
 0:3  - 0:4                      literal `a`
 0:4  - 0:5                    bracket_character
 0:4  - 0:5                      literal `-`
-0:5  - 0:9                    closing: character_escape `\\x5d`
+0:5  - 0:9                    closing: character_escape
+0:5  - 0:7                      escape_introducer `\\x`
+0:7  - 0:9                      argument: escape_argument `5d`
 0:9  - 0:10                 regex_character
 0:9  - 0:10                   literal `]`
 0:10 - 0:11           separator: delimiter `/`
@@ -967,7 +1016,9 @@ s/[a\x2dz]/x/
 0:3  - 0:9                    range
 0:3  - 0:4                      start: bracket_character
 0:3  - 0:4                        literal `a`
-0:4  - 0:8                      operator: character_escape `\\x2d`
+0:4  - 0:8                      operator: character_escape
+0:4  - 0:6                        escape_introducer `\\x`
+0:6  - 0:8                        argument: escape_argument `2d`
 0:8  - 0:9                      end: bracket_character
 0:8  - 0:9                        literal `z`
 0:9  - 0:10                   closing: bracket_close `]`
@@ -1071,7 +1122,9 @@ s/\x5b\\-\\-a]/x/
 0:2  - 0:14             body: alternation
 0:2  - 0:14               regex_branch
 0:2  - 0:14                 bracket_expression
-0:2  - 0:6                    opening: character_escape `\\x5b`
+0:2  - 0:6                    opening: character_escape
+0:2  - 0:4                      escape_introducer `\\x`
+0:4  - 0:6                      argument: escape_argument `5b`
 0:6  - 0:7                    bracket_character
 0:6  - 0:7                      literal `\\`
 0:7  - 0:10                   range
@@ -1111,7 +1164,9 @@ s-\x5ba\-z]-x-
 0:2  - 0:11             body: alternation
 0:2  - 0:11               regex_branch
 0:2  - 0:11                 bracket_expression
-0:2  - 0:6                    opening: character_escape `\\x5b`
+0:2  - 0:6                    opening: character_escape
+0:2  - 0:4                      escape_introducer `\\x`
+0:4  - 0:6                      argument: escape_argument `5b`
 0:6  - 0:10                   range
 0:6  - 0:7                      start: bracket_character
 0:6  - 0:7                        literal `a`
@@ -1275,10 +1330,14 @@ Eight mixed-spelling hyphens share the second range endpoint and leave the class
                         (literal)))
                     (range
                       start: (bracket_character
-                        (character_escape))
+                        (character_escape
+                          (escape_introducer)
+                          argument: (escape_argument)))
                       operator: (range_operator)
                       end: (bracket_character
-                        (character_escape))
+                        (character_escape
+                          (escape_introducer)
+                          argument: (escape_argument)))
                       operator: (range_operator)
                       end: (bracket_character
                         (literal)))
@@ -1322,7 +1381,9 @@ An encoded final hyphen is the endpoint of the separate range
 0:3  - 0:4                            literal `-`
 0:4  - 0:5                          operator: range_operator `-`
 0:5  - 0:9                          end: bracket_character
-0:5  - 0:9                            character_escape `\\x2d`
+0:5  - 0:9                            character_escape
+0:5  - 0:7                              escape_introducer `\\x`
+0:7  - 0:9                              argument: escape_argument `2d`
 0:9  - 0:10                       bracket_character
 0:9  - 0:10                         literal `c`
 0:10 - 0:11                       closing: bracket_close `]`
@@ -1360,7 +1421,9 @@ A numeric escape in a hyphen run keeps both adjacent classes independent
                     (range
                       start: (bracket_character
                         (literal))
-                      operator: (character_escape)
+                      operator: (character_escape
+                        (escape_introducer)
+                        argument: (escape_argument))
                       end: (bracket_character
                         (literal)))
                     (character_class
@@ -1836,7 +1899,9 @@ Range operator before incomplete numeric escape "\\x6"
 0:5 - 0:6                             invalid_range_operator
 0:5 - 0:6                               range_operator `-`
 0:6 - 0:9                         end: bracket_character
-0:6 - 0:9                           character_escape `\\x6`
+0:6 - 0:9                           character_escape
+0:6 - 0:8                             escape_introducer `\\x`
+0:8 - 0:9                             argument: escape_argument `6`
 0:9 - 0:9                       issue: syntax_issue
 0:9 - 0:9                         incomplete_syntax
 0:9 - 0:9                           missing_closing_delimiter
@@ -2043,7 +2108,9 @@ s[\c[[x[
 0:2 - 0:5             body: alternation
 0:2 - 0:5               regex_branch
 0:2 - 0:5                 regex_character
-0:2 - 0:5                   character_escape `\\c[`
+0:2 - 0:5                   character_escape
+0:2 - 0:4                     escape_introducer `\\c`
+0:4 - 0:5                     argument: escape_argument `[`
 0:5 - 0:6           separator: delimiter `[`
 0:6 - 0:7           replacement
 0:6 - 0:7             literal `x`
@@ -2121,11 +2188,17 @@ s/[:a-b:]/x/
                 (syntax_issue
                   (invalid_syntax
                     (misplaced_character_class
-                      (character_escape)
+                      (character_escape
+                        (escape_introducer)
+                        (escape_argument))
                       (class_name
-                        (character_escape)
+                        (character_escape
+                          (escape_introducer)
+                          (escape_argument))
                         (class_name_text))
-                      (character_escape))))
+                      (character_escape
+                        (escape_introducer)
+                        (escape_argument)))))
                 (bracket_close)))))
         (delimiter)
         (replacement
@@ -2330,7 +2403,9 @@ s/\x5b/x/
 0:2 - 0:6             body: alternation
 0:2 - 0:6               regex_branch
 0:2 - 0:6                 bracket_expression
-0:2 - 0:6                   opening: character_escape `\\x5b`
+0:2 - 0:6                   opening: character_escape
+0:2 - 0:4                     escape_introducer `\\x`
+0:4 - 0:6                     argument: escape_argument `5b`
 0:6 - 0:6                   issue: syntax_issue
 0:6 - 0:6                     invalid_syntax
 0:6 - 0:6                       missing_bracket_element
@@ -2517,12 +2592,20 @@ s/[\x5b\x3aalpha\x3a\x5d]/x/
 0:2  - 0:25                 bracket_expression
 0:2  - 0:3                    opening: bracket_open `[`
 0:3  - 0:24                   character_class
-0:3  - 0:7                      character_escape `\\x5b`
-0:7  - 0:11                     character_escape `\\x3a`
+0:3  - 0:7                      character_escape
+0:3  - 0:5                        escape_introducer `\\x`
+0:5  - 0:7                        argument: escape_argument `5b`
+0:7  - 0:11                     character_escape
+0:7  - 0:9                        escape_introducer `\\x`
+0:9  - 0:11                       argument: escape_argument `3a`
 0:11 - 0:16                     name: class_name
 0:11 - 0:16                       class_name_text `alpha`
-0:16 - 0:20                     character_escape `\\x3a`
-0:20 - 0:24                     character_escape `\\x5d`
+0:16 - 0:20                     character_escape
+0:16 - 0:18                       escape_introducer `\\x`
+0:18 - 0:20                       argument: escape_argument `3a`
+0:20 - 0:24                     character_escape
+0:20 - 0:22                       escape_introducer `\\x`
+0:22 - 0:24                       argument: escape_argument `5d`
 0:24 - 0:25                   closing: bracket_close `]`
 0:25 - 0:26           separator: delimiter `/`
 0:26 - 0:27           replacement
@@ -2555,7 +2638,9 @@ Completed character class escape "\\c,"
 0:3  - 0:4                          compound_marker `:`
 0:4  - 0:11                         name: class_name
 0:4  - 0:5                            class_name_text `a`
-0:5  - 0:8                            character_escape `\\c,`
+0:5  - 0:8                            character_escape
+0:5  - 0:7                              escape_introducer `\\c`
+0:7  - 0:8                              argument: escape_argument `,`
 0:8  - 0:11                           class_name_text `pha`
 0:11 - 0:12                         compound_marker `:`
 0:12 - 0:13                         class_close `]`
@@ -2590,7 +2675,9 @@ Completed character class escape "\\x6c"
 0:3  - 0:4                          compound_marker `:`
 0:4  - 0:12                         name: class_name
 0:4  - 0:5                            class_name_text `a`
-0:5  - 0:9                            character_escape `\\x6c`
+0:5  - 0:9                            character_escape
+0:5  - 0:7                              escape_introducer `\\x`
+0:7  - 0:9                              argument: escape_argument `6c`
 0:9  - 0:12                           class_name_text `pha`
 0:12 - 0:13                         compound_marker `:`
 0:13 - 0:14                         class_close `]`
@@ -2625,7 +2712,9 @@ Completed character class escape "\\o154"
 0:3  - 0:4                          compound_marker `:`
 0:4  - 0:13                         name: class_name
 0:4  - 0:5                            class_name_text `a`
-0:5  - 0:10                           character_escape `\\o154`
+0:5  - 0:10                           character_escape
+0:5  - 0:7                              escape_introducer `\\o`
+0:7  - 0:10                             argument: escape_argument `154`
 0:10 - 0:13                           class_name_text `pha`
 0:13 - 0:14                         compound_marker `:`
 0:14 - 0:15                         class_close `]`
@@ -2660,7 +2749,9 @@ Completed character class escape "\\d108"
 0:3  - 0:4                          compound_marker `:`
 0:4  - 0:13                         name: class_name
 0:4  - 0:5                            class_name_text `a`
-0:5  - 0:10                           character_escape `\\d108`
+0:5  - 0:10                           character_escape
+0:5  - 0:7                              escape_introducer `\\d`
+0:7  - 0:10                             argument: escape_argument `108`
 0:10 - 0:13                           class_name_text `pha`
 0:13 - 0:14                         compound_marker `:`
 0:14 - 0:15                         class_close `]`
@@ -2695,7 +2786,9 @@ Completed character class escape "\\d97"
 0:3  - 0:4                          compound_marker `:`
 0:4  - 0:12                         name: class_name
 0:4  - 0:8                            class_name_text `alph`
-0:8  - 0:12                           character_escape `\\d97`
+0:8  - 0:12                           character_escape
+0:8  - 0:10                             escape_introducer `\\d`
+0:10 - 0:12                             argument: escape_argument `97`
 0:12 - 0:13                         compound_marker `:`
 0:13 - 0:14                         class_close `]`
 0:14 - 0:15                       closing: bracket_close `]`
@@ -2830,7 +2923,7 @@ Six hyphens form two independent ranges before a character class
         name: (command_name)))))
 
 ==================
-Unknown character class
+An unknown character class retains its name
 :language(sed)
 :language(sed_ere)
 :cst
@@ -2852,11 +2945,8 @@ s/[[:unknown:]]/b/
 0:3  - 0:14                   character_class
 0:3  - 0:4                      class_open `[`
 0:4  - 0:5                      compound_marker `:`
-0:5  - 0:12                     issue: syntax_issue
-0:5  - 0:12                       invalid_syntax
-0:5  - 0:12                         unknown_character_class
-0:5  - 0:12                           class_name
-0:5  - 0:12                             class_name_text `unknown`
+0:5  - 0:12                     name: class_name
+0:5  - 0:12                       class_name_text `unknown`
 0:12 - 0:13                     compound_marker `:`
 0:13 - 0:14                     class_close `]`
 0:14 - 0:15                   closing: bracket_close `]`
@@ -2956,14 +3046,11 @@ Character class escape at EOF "a\\c"
 0:2 - 0:7                       character_class
 0:2 - 0:3                         class_open `[`
 0:3 - 0:4                         compound_marker `:`
-0:4 - 0:7                         issue: syntax_issue
-0:4 - 0:7                           incomplete_syntax
-0:4 - 0:7                             unknown_character_class
-0:4 - 0:7                               class_name
-0:4 - 0:5                                 class_name_text `a`
-0:5 - 0:7                                 issue: syntax_issue
-0:5 - 0:7                                   incomplete_syntax
-0:5 - 0:7                                     missing_escape_character `\\c`
+0:4 - 0:7                         name: class_name
+0:4 - 0:5                           class_name_text `a`
+0:5 - 0:7                           issue: syntax_issue
+0:5 - 0:7                             incomplete_syntax
+0:5 - 0:7                               missing_escape_character `\\c`
 0:7 - 0:7                         issue: syntax_issue
 0:7 - 0:7                           incomplete_syntax
 0:7 - 0:7                             missing_closing_delimiter
@@ -3001,12 +3088,9 @@ Character class escape at EOF "a\\"
 0:2 - 0:6                       character_class
 0:2 - 0:3                         class_open `[`
 0:3 - 0:4                         compound_marker `:`
-0:4 - 0:6                         issue: syntax_issue
-0:4 - 0:6                           incomplete_syntax
-0:4 - 0:6                             unknown_character_class
-0:4 - 0:6                               class_name
-0:4 - 0:5                                 class_name_text `a`
-0:5 - 0:6                                 class_name_text `\\`
+0:4 - 0:6                         name: class_name
+0:4 - 0:5                           class_name_text `a`
+0:5 - 0:6                           class_name_text `\\`
 0:6 - 0:6                         issue: syntax_issue
 0:6 - 0:6                           incomplete_syntax
 0:6 - 0:6                             missing_closing_delimiter
@@ -3044,12 +3128,11 @@ Character class escape at EOF "a\\x6"
 0:2 - 0:8                       character_class
 0:2 - 0:3                         class_open `[`
 0:3 - 0:4                         compound_marker `:`
-0:4 - 0:8                         issue: syntax_issue
-0:4 - 0:8                           incomplete_syntax
-0:4 - 0:8                             unknown_character_class
-0:4 - 0:8                               class_name
-0:4 - 0:5                                 class_name_text `a`
-0:5 - 0:8                                 character_escape `\\x6`
+0:4 - 0:8                         name: class_name
+0:4 - 0:5                           class_name_text `a`
+0:5 - 0:8                           character_escape
+0:5 - 0:7                             escape_introducer `\\x`
+0:7 - 0:8                             argument: escape_argument `6`
 0:8 - 0:8                         issue: syntax_issue
 0:8 - 0:8                           incomplete_syntax
 0:8 - 0:8                             missing_closing_delimiter
@@ -3087,12 +3170,11 @@ Character class escape at EOF "a\\o1"
 0:2 - 0:8                       character_class
 0:2 - 0:3                         class_open `[`
 0:3 - 0:4                         compound_marker `:`
-0:4 - 0:8                         issue: syntax_issue
-0:4 - 0:8                           incomplete_syntax
-0:4 - 0:8                             unknown_character_class
-0:4 - 0:8                               class_name
-0:4 - 0:5                                 class_name_text `a`
-0:5 - 0:8                                 character_escape `\\o1`
+0:4 - 0:8                         name: class_name
+0:4 - 0:5                           class_name_text `a`
+0:5 - 0:8                           character_escape
+0:5 - 0:7                             escape_introducer `\\o`
+0:7 - 0:8                             argument: escape_argument `1`
 0:8 - 0:8                         issue: syntax_issue
 0:8 - 0:8                           incomplete_syntax
 0:8 - 0:8                             missing_closing_delimiter
@@ -3130,12 +3212,11 @@ Character class escape at EOF "a\\d1"
 0:2 - 0:8                       character_class
 0:2 - 0:3                         class_open `[`
 0:3 - 0:4                         compound_marker `:`
-0:4 - 0:8                         issue: syntax_issue
-0:4 - 0:8                           incomplete_syntax
-0:4 - 0:8                             unknown_character_class
-0:4 - 0:8                               class_name
-0:4 - 0:5                                 class_name_text `a`
-0:5 - 0:8                                 character_escape `\\d1`
+0:4 - 0:8                         name: class_name
+0:4 - 0:5                           class_name_text `a`
+0:5 - 0:8                           character_escape
+0:5 - 0:7                             escape_introducer `\\d`
+0:7 - 0:8                             argument: escape_argument `1`
 0:8 - 0:8                         issue: syntax_issue
 0:8 - 0:8                           incomplete_syntax
 0:8 - 0:8                             missing_closing_delimiter
@@ -3173,12 +3254,9 @@ Character class escape at EOF "a\\x"
 0:2 - 0:7                       character_class
 0:2 - 0:3                         class_open `[`
 0:3 - 0:4                         compound_marker `:`
-0:4 - 0:7                         issue: syntax_issue
-0:4 - 0:7                           incomplete_syntax
-0:4 - 0:7                             unknown_character_class
-0:4 - 0:7                               class_name
-0:4 - 0:5                                 class_name_text `a`
-0:5 - 0:7                                 escape `\\x`
+0:4 - 0:7                         name: class_name
+0:4 - 0:5                           class_name_text `a`
+0:5 - 0:7                           escape `\\x`
 0:7 - 0:7                         issue: syntax_issue
 0:7 - 0:7                           incomplete_syntax
 0:7 - 0:7                             missing_closing_delimiter
@@ -3216,14 +3294,11 @@ Character class escape at EOF "z\\c"
 0:2 - 0:7                       character_class
 0:2 - 0:3                         class_open `[`
 0:3 - 0:4                         compound_marker `:`
-0:4 - 0:7                         issue: syntax_issue
-0:4 - 0:7                           invalid_syntax
-0:4 - 0:7                             unknown_character_class
-0:4 - 0:7                               class_name
-0:4 - 0:5                                 class_name_text `z`
-0:5 - 0:7                                 issue: syntax_issue
-0:5 - 0:7                                   incomplete_syntax
-0:5 - 0:7                                     missing_escape_character `\\c`
+0:4 - 0:7                         name: class_name
+0:4 - 0:5                           class_name_text `z`
+0:5 - 0:7                           issue: syntax_issue
+0:5 - 0:7                             incomplete_syntax
+0:5 - 0:7                               missing_escape_character `\\c`
 0:7 - 0:7                         issue: syntax_issue
 0:7 - 0:7                           incomplete_syntax
 0:7 - 0:7                             missing_closing_delimiter
@@ -3261,15 +3336,14 @@ Character class control backslash at EOF "z\\c\\"
 0:2 - 0:8                       character_class
 0:2 - 0:3                         class_open `[`
 0:3 - 0:4                         compound_marker `:`
-0:4 - 0:8                         issue: syntax_issue
-0:4 - 0:8                           invalid_syntax
-0:4 - 0:8                             unknown_character_class
-0:4 - 0:8                               class_name
-0:4 - 0:5                                 class_name_text `z`
-0:5 - 0:8                                 issue: syntax_issue
-0:5 - 0:8                                   incomplete_syntax
-0:5 - 0:8                                     invalid_control_escape
-0:5 - 0:8                                       character_escape `\\c\\`
+0:4 - 0:8                         name: class_name
+0:4 - 0:5                           class_name_text `z`
+0:5 - 0:8                           issue: syntax_issue
+0:5 - 0:8                             incomplete_syntax
+0:5 - 0:8                               invalid_control_escape
+0:5 - 0:8                                 character_escape
+0:5 - 0:7                                   escape_introducer `\\c`
+0:7 - 0:8                                   argument: escape_argument `\\`
 0:8 - 0:8                         issue: syntax_issue
 0:8 - 0:8                           incomplete_syntax
 0:8 - 0:8                             missing_closing_delimiter
@@ -3307,12 +3381,11 @@ Character class escape at EOF "a\\xF"
 0:2 - 0:8                       character_class
 0:2 - 0:3                         class_open `[`
 0:3 - 0:4                         compound_marker `:`
-0:4 - 0:8                         issue: syntax_issue
-0:4 - 0:8                           invalid_syntax
-0:4 - 0:8                             unknown_character_class
-0:4 - 0:8                               class_name
-0:4 - 0:5                                 class_name_text `a`
-0:5 - 0:8                                 character_escape `\\xF`
+0:4 - 0:8                         name: class_name
+0:4 - 0:5                           class_name_text `a`
+0:5 - 0:8                           character_escape
+0:5 - 0:7                             escape_introducer `\\x`
+0:7 - 0:8                             argument: escape_argument `F`
 0:8 - 0:8                         issue: syntax_issue
 0:8 - 0:8                           incomplete_syntax
 0:8 - 0:8                             missing_closing_delimiter
@@ -3352,7 +3425,9 @@ Character class escape at EOF "alph\\d97"
 0:3  - 0:4                          compound_marker `:`
 0:4  - 0:12                         name: class_name
 0:4  - 0:8                            class_name_text `alph`
-0:8  - 0:12                           character_escape `\\d97`
+0:8  - 0:12                           character_escape
+0:8  - 0:10                             escape_introducer `\\d`
+0:10 - 0:12                             argument: escape_argument `97`
 0:12 - 0:12                         issue: syntax_issue
 0:12 - 0:12                           incomplete_syntax
 0:12 - 0:12                             missing_closing_delimiter
@@ -3392,7 +3467,9 @@ Character class escape at EOF "alpha\\d58"
 0:3  - 0:4                          compound_marker `:`
 0:4  - 0:9                          name: class_name
 0:4  - 0:9                            class_name_text `alpha`
-0:9  - 0:13                         character_escape `\\d58`
+0:9  - 0:13                         character_escape
+0:9  - 0:11                           escape_introducer `\\d`
+0:11 - 0:13                           argument: escape_argument `58`
 0:13 - 0:13                         issue: syntax_issue
 0:13 - 0:13                           incomplete_syntax
 0:13 - 0:13                             missing_closing_delimiter
@@ -3430,15 +3507,14 @@ Character class control backslash at EOF "alpha\\c\\"
 0:2  - 0:12                       character_class
 0:2  - 0:3                          class_open `[`
 0:3  - 0:4                          compound_marker `:`
-0:4  - 0:12                         issue: syntax_issue
-0:4  - 0:12                           incomplete_syntax
-0:4  - 0:12                             unknown_character_class
-0:4  - 0:12                               class_name
-0:4  - 0:9                                  class_name_text `alpha`
-0:9  - 0:12                                 issue: syntax_issue
-0:9  - 0:12                                   incomplete_syntax
-0:9  - 0:12                                     invalid_control_escape
-0:9  - 0:12                                       character_escape `\\c\\`
+0:4  - 0:12                         name: class_name
+0:4  - 0:9                            class_name_text `alpha`
+0:9  - 0:12                           issue: syntax_issue
+0:9  - 0:12                             incomplete_syntax
+0:9  - 0:12                               invalid_control_escape
+0:9  - 0:12                                 character_escape
+0:9  - 0:11                                   escape_introducer `\\c`
+0:11 - 0:12                                   argument: escape_argument `\\`
 0:12 - 0:12                         issue: syntax_issue
 0:12 - 0:12                           incomplete_syntax
 0:12 - 0:12                             missing_closing_delimiter
@@ -3476,13 +3552,12 @@ Character class escape at EOF "alpha:\\x5"
 0:2  - 0:13                       character_class
 0:2  - 0:3                          class_open `[`
 0:3  - 0:4                          compound_marker `:`
-0:4  - 0:13                         issue: syntax_issue
-0:4  - 0:13                           incomplete_syntax
-0:4  - 0:13                             unknown_character_class
-0:4  - 0:13                               class_name
-0:4  - 0:9                                  class_name_text `alpha`
-0:9  - 0:10                                 class_name_text `:`
-0:10 - 0:13                                 character_escape `\\x5`
+0:4  - 0:13                         name: class_name
+0:4  - 0:9                            class_name_text `alpha`
+0:9  - 0:10                           class_name_text `:`
+0:10 - 0:13                           character_escape
+0:10 - 0:12                             escape_introducer `\\x`
+0:12 - 0:13                             argument: escape_argument `5`
 0:13 - 0:13                         issue: syntax_issue
 0:13 - 0:13                           incomplete_syntax
 0:13 - 0:13                             missing_closing_delimiter
@@ -3515,17 +3590,20 @@ s1\x5b\x5b:alph\x6\
 0:2  - 0:19             body: alternation
 0:2  - 0:19               regex_branch
 0:2  - 0:19                 bracket_expression
-0:2  - 0:6                    opening: character_escape `\\x5b`
+0:2  - 0:6                    opening: character_escape
+0:2  - 0:4                      escape_introducer `\\x`
+0:4  - 0:6                      argument: escape_argument `5b`
 0:6  - 0:19                   character_class
-0:6  - 0:10                     character_escape `\\x5b`
+0:6  - 0:10                     character_escape
+0:6  - 0:8                        escape_introducer `\\x`
+0:8  - 0:10                       argument: escape_argument `5b`
 0:10 - 0:11                     compound_marker `:`
-0:11 - 0:19                     issue: syntax_issue
-0:11 - 0:19                       incomplete_syntax
-0:11 - 0:19                         unknown_character_class
-0:11 - 0:19                           class_name
-0:11 - 0:15                             class_name_text `alph`
-0:15 - 0:18                             character_escape `\\x6`
-0:18 - 0:19                             class_name_text `\\`
+0:11 - 0:19                     name: class_name
+0:11 - 0:15                       class_name_text `alph`
+0:15 - 0:18                       character_escape
+0:15 - 0:17                         escape_introducer `\\x`
+0:17 - 0:18                         argument: escape_argument `6`
+0:18 - 0:19                       class_name_text `\\`
 0:19 - 0:19                     issue: syntax_issue
 0:19 - 0:19                       incomplete_syntax
 0:19 - 0:19                         missing_closing_delimiter
@@ -3605,7 +3683,9 @@ s@[a\x5d@]@x@
 0:2  - 0:3                    opening: bracket_open `[`
 0:3  - 0:4                    bracket_character
 0:3  - 0:4                      literal `a`
-0:4  - 0:8                    closing: character_escape `\\x5d`
+0:4  - 0:8                    closing: character_escape
+0:4  - 0:6                      escape_introducer `\\x`
+0:6  - 0:8                      argument: escape_argument `5d`
 0:8  - 0:9                  regex_character
 0:8  - 0:9                    literal `@`
 0:9  - 0:10                 regex_character
@@ -3675,11 +3755,17 @@ s/[\x3a\x61lpha\x3a]/x/
 0:3  - 0:19                   issue: syntax_issue
 0:3  - 0:19                     invalid_syntax
 0:3  - 0:19                       misplaced_character_class
-0:3  - 0:7                          character_escape `\\x3a`
+0:3  - 0:7                          character_escape
+0:3  - 0:5                            escape_introducer `\\x`
+0:5  - 0:7                            argument: escape_argument `3a`
 0:7  - 0:15                         class_name
-0:7  - 0:11                           character_escape `\\x61`
+0:7  - 0:11                           character_escape
+0:7  - 0:9                              escape_introducer `\\x`
+0:9  - 0:11                             argument: escape_argument `61`
 0:11 - 0:15                           class_name_text `lpha`
-0:15 - 0:19                         character_escape `\\x3a`
+0:15 - 0:19                         character_escape
+0:15 - 0:17                           escape_introducer `\\x`
+0:17 - 0:19                           argument: escape_argument `3a`
 0:19 - 0:20                   closing: bracket_close `]`
 0:20 - 0:21           separator: delimiter `/`
 0:21 - 0:22           replacement
@@ -3710,7 +3796,9 @@ s/[[.\x61.]]/x/
 0:3  - 0:4                      collating_open `[`
 0:4  - 0:5                      compound_marker `.`
 0:5  - 0:9                      element: collating_element
-0:5  - 0:9                        character_escape `\\x61`
+0:5  - 0:9                        character_escape
+0:5  - 0:7                          escape_introducer `\\x`
+0:7  - 0:9                          argument: escape_argument `61`
 0:9  - 0:10                     compound_marker `.`
 0:10 - 0:11                     collating_close `]`
 0:11 - 0:12                   closing: bracket_close `]`

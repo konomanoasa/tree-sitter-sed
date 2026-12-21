@@ -645,7 +645,9 @@ s/a/\U&\E\1\t/ep
 0:4  - 0:6              case_conversion `\\U`
 0:6  - 0:7              matched_text_reference `&`
 0:7  - 0:9              case_conversion `\\E`
-0:9  - 0:11             replacement_reference `\\1`
+0:9  - 0:11             replacement_reference
+0:9  - 0:10               "\\"
+0:10 - 0:11               group: group_number `1`
 0:11 - 0:13             character_escape `\\t`
 0:13 - 0:14           closing: delimiter `/`
 0:14 - 0:16           substitution_flags
@@ -726,7 +728,9 @@ s/a/\c\\/
 0:2 - 0:3                   literal `a`
 0:3 - 0:4           separator: delimiter `/`
 0:4 - 0:8           replacement
-0:4 - 0:8             character_escape `\\c\\\\`
+0:4 - 0:8             character_escape
+0:4 - 0:6               escape_introducer `\\c`
+0:6 - 0:8               argument: escape_argument `\\\\`
 0:8 - 0:9           closing: delimiter `/`
 
 ==================
@@ -779,7 +783,9 @@ y/
 0:3 - 0:4           separator: delimiter `/`
 0:4 - 1:1           replacement
 0:4 - 1:0             character_escape
-0:4 - 0:8               `\\c\\\n`
+0:4 - 0:6               escape_introducer `\\c`
+0:6 - 1:0               argument: escape_argument
+0:6 - 0:8                 `\\\n`
 1:0 - 1:1             literal `y`
 1:1 - 1:2           closing: delimiter `/`
 
@@ -805,7 +811,9 @@ s5a5\x\55p
 0:2  - 0:3                    literal `a`
 0:3  - 0:4            separator: delimiter `5`
 0:4  - 0:8            replacement
-0:4  - 0:8              character_escape `\\x\\5`
+0:4  - 0:8              character_escape
+0:4  - 0:6                escape_introducer `\\x`
+0:6  - 0:8                argument: escape_argument `\\5`
 0:8  - 0:9            closing: delimiter `5`
 0:9  - 0:10           substitution_flags
 0:9  - 0:10             flag `p`
@@ -910,7 +918,9 @@ s/x/\cΣ/
 0:2 - 0:3                   literal `x`
 0:3 - 0:4           separator: delimiter `/`
 0:4 - 0:8           replacement
-0:4 - 0:8             character_escape `\\cΣ`
+0:4 - 0:8             character_escape
+0:4 - 0:6               escape_introducer `\\c`
+0:6 - 0:8               argument: escape_argument `Σ`
 0:8 - 0:9           closing: delimiter `/`
 
 ==================
@@ -969,7 +979,9 @@ s/a/\c\./
 0:4 - 0:7             issue: syntax_issue
 0:4 - 0:7               invalid_syntax
 0:4 - 0:7                 invalid_control_escape
-0:4 - 0:7                   character_escape `\\c\\`
+0:4 - 0:7                   character_escape
+0:4 - 0:6                     escape_introducer `\\c`
+0:6 - 0:7                     argument: escape_argument `\\`
 0:7 - 0:8             literal `.`
 0:8 - 0:9           closing: delimiter `/`
 
@@ -1268,7 +1280,9 @@ s&a&\c\&&
 0:4 - 0:8             issue: syntax_issue
 0:4 - 0:8               invalid_syntax
 0:4 - 0:8                 invalid_control_escape
-0:4 - 0:8                   character_escape `\\c\\&`
+0:4 - 0:8                   character_escape
+0:4 - 0:6                     escape_introducer `\\c`
+0:6 - 0:8                     argument: escape_argument `\\&`
 0:8 - 0:9           closing: delimiter `&`
 
 ==================

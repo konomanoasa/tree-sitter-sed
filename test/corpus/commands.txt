@@ -254,7 +254,8 @@ Leading layout "  #n"
 0:0 - 0:4   script
 0:2 - 0:4     command_list
 0:2 - 0:4       comment
-0:2 - 0:4         comment_text `#n`
+0:2 - 0:3         "#"
+0:3 - 0:4         comment_text `n`
 
 ==================
 Leading layout "\n   "
@@ -304,7 +305,9 @@ a \c\.
               (syntax_issue
                 (invalid_syntax
                   (invalid_control_escape
-                    (character_escape))))
+                    (character_escape
+                      (escape_introducer)
+                      (escape_argument)))))
               (wildcard
                 (regex_operator)))))
         (delimiter)
@@ -326,7 +329,9 @@ a \c\.
           (syntax_issue
             (invalid_syntax
               (invalid_control_escape
-                (character_escape))))
+                (character_escape
+                  (escape_introducer)
+                  (escape_argument)))))
           (literal))
         (delimiter)))
     (command_separator)
@@ -341,7 +346,9 @@ a \c\.
           (syntax_issue
             (invalid_syntax
               (invalid_control_escape
-                (character_escape))))
+                (character_escape
+                  (escape_introducer)
+                  (escape_argument)))))
           (literal))
         (delimiter)))
     (command_separator)
@@ -395,7 +402,9 @@ s/a\{1\q\}/x/
           (syntax_issue
             (invalid_syntax
               (invalid_control_escape
-                (character_escape))))
+                (character_escape
+                  (escape_introducer)
+                  (escape_argument)))))
           (literal))))
     (command_separator)
     (command
@@ -509,7 +518,9 @@ s/a{1\q}/x/
           (syntax_issue
             (invalid_syntax
               (invalid_control_escape
-                (character_escape))))
+                (character_escape
+                  (escape_introducer)
+                  (escape_argument)))))
           (literal))))
     (command_separator)
     (command

@@ -16,18 +16,13 @@ import {
 const runtimeTimeoutMs = 10_000;
 
 for (const scope of ["source.sed", "source.sed.ere"]) {
-  test(`${scope}: class checks use known text around undecodable bytes and invalid control escapes`, () => {
-    for (const { before, after, unknown } of [
-      { before: "", after: "", unknown: false },
-      { before: "alpha", after: "", unknown: false },
-      { before: "unkno", after: "", unknown: true },
-      { before: "", after: "z", unknown: true },
-      { before: "al", after: "pha", unknown: false },
-      { before: "al", after: "num", unknown: false },
-      { before: "al", after: "l", unknown: true },
-      { before: "", after: "1", unknown: true },
-      { before: "", after: "digit", unknown: false },
-      { before: "a", after: "digit", unknown: true },
+  test(`${scope}: class names preserve decoding failures independently of their spelling`, () => {
+    for (const [before, after] of [
+      ["", ""],
+      ["alpha", ""],
+      ["", "z"],
+      ["al", "pha"],
+      ["a", "digit"],
     ]) {
       for (const { failure, reason, offset } of [
         { failure: Buffer.from([0xff]), reason: "invalid_encoding", offset: 0 },
@@ -62,26 +57,25 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
         const end = prefix.length + failure.length + after.length;
         const result = parseSuccessfully(scope, source);
         assert.deepEqual(issueSignatures(result.nodes), [
-          ...(unknown
-            ? [
-                {
-                  outcome: "invalid_syntax",
-                  reason: "unknown_character_class",
-                  range: `[0, 4] - [0, ${end}]`,
-                },
-              ]
-            : []),
           {
             outcome: "invalid_syntax",
             reason,
             range: `[0, ${prefix.length + offset}] - [0, ${prefix.length + failure.length}]`,
           },
-          {
-            outcome: "invalid_syntax",
-            reason: "unknown_character_class",
-            range: `[0, ${end + 4}] - [0, ${end + 11}]`,
-          },
         ]);
+        assert.deepEqual(
+          result.nodes
+            .filter(({ kind }) => kind === "class_name")
+            .map(({ field, startByte, endByte }) => [
+              field,
+              startByte,
+              endByte,
+            ]),
+          [
+            ["name", 4, end],
+            ["name", end + 4, end + 11],
+          ],
+        );
         const edits = [{ byte: 4, deleteBytes: end - 4, insert: "alpha" }];
         assertIncrementalContract(
           parseSuccessfully(scope, applyEdits(source, edits)),
@@ -94,7 +88,7 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
         assertIncrementalContract(
           parseSuccessfully(scope, applyEdits(source, changePrefix)),
           parseSuccessfully(scope, source, changePrefix),
-          `${before}/${after}/${reason}: change known prefix`,
+          `${before}/${after}/${reason}: change class prefix`,
         );
       }
     }
@@ -252,64 +246,56 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
     );
   });
 
-  test(`${scope}: class candidates with unknown spans survive EOF completion and later edits`, () => {
-    for (const failure of [Buffer.from([0xff]), Buffer.from("\\c\\")]) {
+  test(`${scope}: completing and editing a class name preserves its escape or decoding issue`, () => {
+    for (const { failure, reason } of [
+      { failure: Buffer.from([0xff]), reason: "invalid_encoding" },
+      { failure: Buffer.from("\\c\\"), reason: "invalid_control_escape" },
+    ]) {
       const source = Buffer.concat([
         Buffer.from("/[[:al"),
         failure,
         Buffer.from("p"),
       ]);
-      const unknown = (nodes) =>
-        issueSignatures(nodes).filter(
-          ({ reason }) => reason === "unknown_character_class",
-        );
-      assert.deepEqual(unknown(parseSuccessfully(scope, source).nodes), [
-        {
-          outcome: "incomplete_syntax",
-          reason: "unknown_character_class",
-          range: `[0, 4] - [0, ${source.length}]`,
-        },
+      const reasons = (nodes) =>
+        issueSignatures(nodes).map((issue) => issue.reason);
+      assert.deepEqual(reasons(parseSuccessfully(scope, source).nodes), [
+        reason,
+        "missing_closing_delimiter",
+        "missing_closing_delimiter",
+        "unterminated_regex",
+        "missing_command",
       ]);
       const completion = [
         { byte: source.length, deleteBytes: 0, insert: "ha:]]/p" },
       ];
       const completed = applyEdits(source, completion);
       const fresh = parseSuccessfully(scope, completed);
-      assert.deepEqual(unknown(fresh.nodes), []);
+      assert.deepEqual(reasons(fresh.nodes), [reason]);
       assertIncrementalContract(
         fresh,
         parseSuccessfully(scope, source, completion),
-        "complete class after unknown span",
+        "complete class after a damaged span",
       );
-      const corrupt = [{ byte: source.length, deleteBytes: 2, insert: "z" }];
-      const corruptSource = applyEdits(completed, corrupt);
-      const corruptFresh = parseSuccessfully(scope, corruptSource);
-      assert.deepEqual(unknown(corruptFresh.nodes), [
-        {
-          outcome: "invalid_syntax",
-          reason: "unknown_character_class",
-          range: `[0, 4] - [0, ${source.length + 1}]`,
-        },
-      ]);
+      const change = [{ byte: source.length, deleteBytes: 2, insert: "z" }];
+      const edited = applyEdits(completed, change);
+      const changed = parseSuccessfully(scope, edited);
+      assert.deepEqual(reasons(changed.nodes), [reason]);
       assertIncrementalContract(
-        corruptFresh,
-        parseSuccessfully(scope, completed, corrupt),
-        "invalidate known suffix",
+        changed,
+        parseSuccessfully(scope, completed, change),
+        "change class suffix",
       );
       const restore = [{ byte: source.length, deleteBytes: 1, insert: "ha" }];
       assertIncrementalContract(
         fresh,
-        parseSuccessfully(scope, corruptSource, restore),
-        "restore known suffix",
+        parseSuccessfully(scope, edited, restore),
+        "restore class suffix",
       );
-      const split = Buffer.concat([
-        Buffer.from("/[[:al"),
-        failure,
-        Buffer.from("p"),
-        failure,
-        Buffer.from("ha:]]/p"),
+      const split = Buffer.concat([source, failure, Buffer.from("ha:]]/p")]);
+      assert.deepEqual(reasons(parseSuccessfully(scope, split).nodes), [
+        reason,
+        reason,
       ]);
-      assert.deepEqual(unknown(parseSuccessfully(scope, split).nodes), []);
     }
   });
 
@@ -908,25 +894,28 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
   });
 
   test(`${scope}: long decoding recovery reaches the separator and resumes parsing`, () => {
+    const invalidByteCount = 2000;
     const source = Buffer.concat([
       Buffer.from("1"),
-      ...Array.from({ length: 2000 }, () => Buffer.from([0xff, 0x2c, 0x32])),
+      ...Array.from({ length: invalidByteCount }, () =>
+        Buffer.from([0xff, 0x2c, 0x32]),
+      ),
       Buffer.from("p;p"),
     ]);
     const { nodes } = parseSuccessfully(scope, source);
     assert.equal(
       nodes.filter(({ kind }) => kind === "invalid_encoding").length,
-      2000,
+      invalidByteCount,
     );
     assert.equal(
       nodes.filter(({ kind }) => kind === "unexpected_command_text").length,
-      2000,
+      invalidByteCount,
     );
     assert.equal(nodes.filter(({ kind }) => kind === "command").length, 2);
     const names = nodes.filter(({ kind }) => kind === "command_name");
     assert.deepEqual(
       names.map(({ startByte, endByte }) => [startByte, endByte]),
-      [[6003, 6004]],
+      [[source.length - 1, source.length]],
     );
   });
 
@@ -1100,15 +1089,16 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
       { count: 127, endpoint: true },
     ]) {
       for (const spellings of [
-        ["-"],
-        [String.raw`\x2d`],
-        [String.raw`\o055`],
-        ["-", String.raw`\x2d`, String.raw`\o055`],
+        [["-"]],
+        [["\\x", "2d"]],
+        [["\\o", "055"]],
+        [["-"], ["\\x", "2d"], ["\\o", "055"]],
       ]) {
-        const hyphens = Array.from(
+        const parts = Array.from(
           { length: count },
           (_, i) => spellings[i % spellings.length],
-        ).join("");
+        ).flat();
+        const hyphens = parts.join("");
         for (const suffix of ["[:alpha:]", "[=a=]"]) {
           const prefix = `/[a${hyphens}`;
           const source = `${prefix}${suffix}]/p`;
@@ -1145,10 +1135,7 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
             leaves.map(({ startByte, endByte }) =>
               source.slice(startByte, endByte),
             ),
-            Array.from(
-              { length: count },
-              (_, i) => spellings[i % spellings.length],
-            ),
+            parts,
             source,
           );
         }
@@ -1509,6 +1496,52 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
       parseSuccessfully(scope, source, edits),
       source,
     );
+  });
+
+  test(`${scope}: an escaped delimiter digit remains an escape in the backreference group`, () => {
+    const [open, close] = scope === "source.sed" ? ["\\(", "\\)"] : ["(", ")"];
+    for (const { source, kind, width } of [
+      {
+        source: String.raw`s1${open}a${close}\x5c\11Y1p`,
+        kind: "character_escape",
+        width: 4,
+      },
+      {
+        source: String.raw`s1${open}a${close}\x5c\\\11Y1p`,
+        kind: '"\\\\"',
+        width: 1,
+      },
+      {
+        source: String.raw`s1${open}\c\\${close}\c\\\\11Y1p`,
+        kind: '"\\\\"',
+        width: 1,
+      },
+    ]) {
+      const result = parseSuccessfully(scope, source);
+      assert.deepEqual(issueSignatures(result.nodes), [], result.stdout);
+      const reference = result.nodes.findIndex(
+        (node) => node.kind === "backreference",
+      );
+      const group = source.lastIndexOf("\\1");
+      const start = group - width;
+      assert.deepEqual(
+        [
+          result.nodes[reference],
+          ...result.nodes.filter((node) => node.parent === reference),
+        ].map(({ kind, field, startByte, endByte }) => [
+          kind,
+          field,
+          startByte,
+          endByte,
+        ]),
+        [
+          ["backreference", null, start, group + 2],
+          [kind, null, start, group],
+          ["escape", "group", group, group + 2],
+        ],
+        result.stdout,
+      );
+    }
   });
 }
 

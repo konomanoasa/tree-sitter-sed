@@ -16,7 +16,9 @@ x\t\x41
         (shell_command
           (shell_text)
           (character_escape)
-          (character_escape))))
+          (character_escape
+            (escape_introducer)
+            (escape_argument)))))
     (command_separator)))
 
 ==================
@@ -425,7 +427,9 @@ e x\cΣ
 0:0 - 0:1           name: command_name `e`
 0:2 - 0:7           command: shell_command
 0:2 - 0:3             shell_text `x`
-0:3 - 0:7             character_escape `\\cΣ`
+0:3 - 0:7             character_escape
+0:3 - 0:5               escape_introducer `\\c`
+0:5 - 0:7               argument: escape_argument `Σ`
 
 ==================
 Control backslash before dot at EOF
@@ -446,7 +450,9 @@ ex\c\.
 0:2 - 0:5             issue: syntax_issue
 0:2 - 0:5               incomplete_syntax
 0:2 - 0:5                 invalid_control_escape
-0:2 - 0:5                   character_escape `\\c\\`
+0:2 - 0:5                   character_escape
+0:2 - 0:4                     escape_introducer `\\c`
+0:4 - 0:5                     argument: escape_argument `\\`
 0:5 - 0:6             shell_text `.`
 
 ==================
@@ -470,7 +476,9 @@ p
 0:3 - 1:0               incomplete_syntax
 0:3 - 1:0                 invalid_control_escape
 0:3 - 1:0                   character_escape
-0:3 - 0:7                     `\\c\\\n`
+0:3 - 0:5                     escape_introducer `\\c`
+0:5 - 1:0                     argument: escape_argument
+0:5 - 0:7                       `\\\n`
 1:0 - 1:1             shell_text `p`
 
 ==================
@@ -495,7 +503,9 @@ x\c\.
 1:1 - 1:4             issue: syntax_issue
 1:1 - 1:4               incomplete_syntax
 1:1 - 1:4                 invalid_control_escape
-1:1 - 1:4                   character_escape `\\c\\`
+1:1 - 1:4                   character_escape
+1:1 - 1:3                     escape_introducer `\\c`
+1:3 - 1:4                     argument: escape_argument `\\`
 1:4 - 1:5             shell_text `.`
 
 ==================
@@ -518,7 +528,9 @@ p
 0:3 - 0:6             issue: syntax_issue
 0:3 - 0:6               invalid_syntax
 0:3 - 0:6                 invalid_control_escape
-0:3 - 0:6                   character_escape `\\c\\`
+0:3 - 0:6                   character_escape
+0:3 - 0:5                     escape_introducer `\\c`
+0:5 - 0:6                     argument: escape_argument `\\`
 0:6 - 0:7             shell_text `y`
 0:7 - 1:0       command_separator
 0:7 - 0:8         `\n`
@@ -549,7 +561,9 @@ p
 1:1 - 1:4             issue: syntax_issue
 1:1 - 1:4               invalid_syntax
 1:1 - 1:4                 invalid_control_escape
-1:1 - 1:4                   character_escape `\\c\\`
+1:1 - 1:4                   character_escape
+1:1 - 1:3                     escape_introducer `\\c`
+1:3 - 1:4                     argument: escape_argument `\\`
 1:4 - 1:5             shell_text `.`
 1:5 - 2:0       command_separator
 1:5 - 1:6         `\n`

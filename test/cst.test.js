@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import Parser from "tree-sitter";
+import { sed, sed_ere } from "tree-sitter-sed";
 import { grammars, root } from "../scripts/tree-sitter.js";
 import {
   issueSignatures,
@@ -115,7 +117,8 @@ const cstOutput = [
   "0:0 - 1:2   script",
   "0:0 - 1:2     command_list",
   "0:0 - 0:4       comment",
-  "0:0 - 0:4         comment_text `# é`",
+  '0:0 - 0:1         "#"',
+  "0:1 - 0:4         comment_text ` é`",
   "0:4 - 1:0       command_separator",
   "0:4 - 0:5         `\\n`",
   "1:0 - 1:2       command",
@@ -148,20 +151,21 @@ test("sed: CST helpers retain fields, UTF-8 byte offsets and zero-width issues",
       ["script", null, null, [0, 0], [1, 2], 0, 7],
       ["command_list", null, 0, [0, 0], [1, 2], 0, 7],
       ["comment", null, 1, [0, 0], [0, 4], 0, 4],
-      ["comment_text", null, 2, [0, 0], [0, 4], 0, 4],
+      ['"#"', null, 2, [0, 0], [0, 1], 0, 1],
+      ["comment_text", null, 2, [0, 1], [0, 4], 1, 4],
       ["command_separator", null, 1, [0, 4], [1, 0], 4, 5],
       ["command", null, 1, [1, 0], [1, 2], 5, 7],
-      ["address_clause", "address", 5, [1, 0], [1, 2], 5, 7],
-      ["address", null, 6, [1, 0], [1, 1], 5, 6],
-      ["line_address", null, 7, [1, 0], [1, 1], 5, 6],
-      ["number", "first", 8, [1, 0], [1, 1], 5, 6],
-      ["address_separator", null, 6, [1, 1], [1, 2], 6, 7],
+      ["address_clause", "address", 6, [1, 0], [1, 2], 5, 7],
+      ["address", null, 7, [1, 0], [1, 1], 5, 6],
+      ["line_address", null, 8, [1, 0], [1, 1], 5, 6],
+      ["number", "first", 9, [1, 0], [1, 1], 5, 6],
+      ["address_separator", null, 7, [1, 1], [1, 2], 6, 7],
+      ["syntax_issue", "issue", 7, [1, 2], [1, 2], 7, 7],
+      ["incomplete_syntax", null, 12, [1, 2], [1, 2], 7, 7],
+      ["missing_address", null, 13, [1, 2], [1, 2], 7, 7],
       ["syntax_issue", "issue", 6, [1, 2], [1, 2], 7, 7],
-      ["incomplete_syntax", null, 11, [1, 2], [1, 2], 7, 7],
-      ["missing_address", null, 12, [1, 2], [1, 2], 7, 7],
-      ["syntax_issue", "issue", 5, [1, 2], [1, 2], 7, 7],
-      ["incomplete_syntax", null, 14, [1, 2], [1, 2], 7, 7],
-      ["missing_command", null, 15, [1, 2], [1, 2], 7, 7],
+      ["incomplete_syntax", null, 15, [1, 2], [1, 2], 7, 7],
+      ["missing_command", null, 16, [1, 2], [1, 2], 7, 7],
     ],
   );
   assert.deepEqual(issueSignatures(nodes), [
@@ -264,12 +268,7 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
         issueSignatures(result.nodes).map(
           ({ outcome, reason }) => `${outcome}/${reason}`,
         ),
-        [
-          ...(owner === "class_name"
-            ? ["invalid_syntax/unknown_character_class"]
-            : []),
-          "invalid_syntax/invalid_encoding",
-        ],
+        ["invalid_syntax/invalid_encoding"],
         result.stdout,
       );
       const reason = result.nodes.find(
@@ -349,3 +348,116 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
     });
   }
 }
+
+test("isolated UTF-16 surrogates leave preceding layout outside the address clause", () => {
+  for (const language of [sed, sed_ere]) {
+    const parser = new Parser();
+    parser.setLanguage(language);
+    for (const source of ["1,2, \ud800p", "1,2, \udc00p"]) {
+      const root = parser.parse(source).rootNode;
+      const context = JSON.stringify(source);
+      assert.equal(root.hasError, false, context);
+      assert.equal(
+        root.descendantsOfType("address_clause")[0].endIndex,
+        4,
+        context,
+      );
+      assert.deepEqual(
+        root
+          .descendantsOfType("syntax_issue")
+          .map((issue) => [
+            issue.firstChild?.firstChild?.type,
+            issue.startIndex,
+            issue.endIndex,
+          ]),
+        [
+          ["excess_address", 3, 4],
+          ["invalid_encoding", 5, 6],
+          ["unexpected_command_text", 6, 7],
+        ],
+        context,
+      );
+    }
+  }
+});
+
+test("a UTF-16 buffer boundary inside a character preserves the original leaf boundaries", () => {
+  for (const language of [sed, sed_ere]) {
+    const parser = new Parser();
+    parser.setLanguage(language);
+    for (const { source, leaf, issues } of [
+      { source: "/a😀b/p\n", leaf: "literal [2,4)", issues: [] },
+      { source: "#a日本😀éz\n", leaf: "comment_text [1,9)", issues: [] },
+      {
+        source: "😀\n",
+        leaf: "unknown_command [0,2)",
+        issues: ["unknown_command [0,2)"],
+      },
+      {
+        source: "1, 😀p\n",
+        leaf: "unknown_command [3,5)",
+        issues: [
+          "missing_address [3,3)",
+          "unknown_command [3,5)",
+          "missing_command_separator [5,5)",
+        ],
+      },
+      {
+        source: "1,2, 😀\n",
+        leaf: "unknown_command [5,7)",
+        issues: [
+          "excess_address [3,5)",
+          "missing_address [5,5)",
+          "unknown_command [5,7)",
+        ],
+      },
+      {
+        source: "0,😀p\n",
+        leaf: "unknown_command [2,4)",
+        issues: [
+          "invalid_zero_address [0,1)",
+          "missing_address [2,2)",
+          "unknown_command [2,4)",
+          "missing_command_separator [4,4)",
+        ],
+      },
+      {
+        source: "s/a/b/😀\n",
+        leaf: "unknown_substitution_flag [6,8)",
+        issues: ["unknown_substitution_flag [6,8)"],
+      },
+      { source: "s/\\c😀/x/\n", leaf: "escape_argument [4,6)", issues: [] },
+      {
+        source: "/[[:al😀ha:]]/p\n",
+        leaf: "class_name_text [4,10)",
+        issues: [],
+      },
+      {
+        source: "/a\\b\\{😀\\}/p\n",
+        leaf: "literal [6,8)",
+        issues: language === sed ? ["invalid_interval_syntax [4,6)"] : [],
+      },
+    ]) {
+      const index = source.search(/[\ud800-\udbff]/);
+      const range = (node) =>
+        `${node.type} [${node.startIndex},${node.endIndex})`;
+      for (const bufferSize of [2, 3, index + 2]) {
+        const context = `${source} with bufferSize ${bufferSize}`;
+        const root = parser.parse(source, null, { bufferSize }).rootNode;
+        assert.equal(root.hasError, false, context);
+        assert.equal(
+          range(root.namedDescendantForIndex(index, index + 2)),
+          leaf,
+          context,
+        );
+        assert.deepEqual(
+          root
+            .descendantsOfType("syntax_issue")
+            .map((issue) => range(issue.child(0)?.child(0))),
+          issues,
+          context,
+        );
+      }
+    }
+  }
+});

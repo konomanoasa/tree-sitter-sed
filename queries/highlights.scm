@@ -1,6 +1,12 @@
 (command_name) @keyword
 
+(comment
+  "#" @comment)
+
 (comment_text) @comment
+
+(directive
+  "#" @keyword.directive)
 
 (directive_text) @keyword.directive
 
@@ -88,15 +94,23 @@
 (translation_string
   (literal) @string)
 
+(backreference
+  "\\" @string.special.symbol)
+
+(replacement_reference
+  "\\" @string.special.symbol)
+
 [
-  (regex_reference)
-  (replacement_reference)
+  (group_number)
   (matched_text_reference)
 ] @string.special.symbol
 
 [
   (escape)
-  (character_escape)
+  (character_escape
+    !argument)
+  (escape_introducer)
+  (escape_argument)
   (case_conversion)
 ] @string.escape
 

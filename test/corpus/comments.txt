@@ -40,7 +40,8 @@ p#x
 0:0 - 0:1         simple_command
 0:0 - 0:1           name: command_name `p`
 0:1 - 0:3       comment
-0:1 - 0:3         comment_text `#x`
+0:1 - 0:2         "#"
+0:2 - 0:3         comment_text `x`
 0:3 - 1:0       command_separator
 0:3 - 0:4         `\n`
 
@@ -59,7 +60,8 @@ Negated comment
 0:0 - 0:1         negation: negation
 0:0 - 0:1           "!"
 0:1 - 0:9         comment
-0:1 - 0:9           comment_text `#comment`
+0:1 - 0:2           "#"
+0:2 - 0:9           comment_text `comment`
 
 ==================
 Negated comment after print false
@@ -83,7 +85,8 @@ p
 1:0 - 1:1         negation: negation
 1:0 - 1:1           "!"
 1:1 - 1:9         comment
-1:1 - 1:9           comment_text `#comment`
+1:1 - 1:2           "#"
+1:2 - 1:9           comment_text `comment`
 1:9 - 2:0       command_separator
 1:9 - 1:10         `\n`
 
@@ -100,7 +103,8 @@ Directive preserves body whitespace
 0:0 - 1:0   script
 0:0 - 1:0     command_list
 0:0 - 0:5       directive
-0:0 - 0:2         directive_text `#n`
+0:0 - 0:1         "#"
+0:1 - 0:2         directive_text `n`
 0:2 - 0:5         comment_text ` hi`
 0:5 - 1:0       command_separator
 0:5 - 0:6         `\n`
@@ -119,12 +123,14 @@ Only the first comment is a directive
 0:0 - 2:0   script
 0:0 - 2:0     command_list
 0:0 - 0:5       directive
-0:0 - 0:2         directive_text `#n`
+0:0 - 0:1         "#"
+0:1 - 0:2         directive_text `n`
 0:2 - 0:5         comment_text ` hi`
 0:5 - 1:0       command_separator
 0:5 - 0:6         `\n`
 1:0 - 1:2       comment
-1:0 - 1:2         comment_text `#n`
+1:0 - 1:1         "#"
+1:1 - 1:2         comment_text `n`
 1:2 - 2:0       command_separator
 1:2 - 1:3         `\n`
 
@@ -141,7 +147,8 @@ p
 0:3 - 1:1   script
 0:3 - 1:1     command_list
 0:3 - 0:5       directive
-0:3 - 0:5         directive_text `#n`
+0:3 - 0:4         "#"
+0:4 - 0:5         directive_text `n`
 0:5 - 1:0       command_separator
 0:5 - 0:6         `\n`
 1:0 - 1:1       command
@@ -168,7 +175,8 @@ Comment rejects addresses
 0:0 - 0:1                   line_address
 0:0 - 0:1                     first: number `1`
 0:1 - 0:9         comment
-0:1 - 0:9           comment_text `#comment`
+0:1 - 0:2           "#"
+0:2 - 0:9           comment_text `comment`
 
 ==================
 Negated comment after print true
@@ -199,6 +207,34 @@ p
 1:1  - 1:2          negation: negation
 1:1  - 1:2            "!"
 1:2  - 1:10         comment
-1:2  - 1:10           comment_text `#comment`
+1:2  - 1:3            "#"
+1:3  - 1:10           comment_text `comment`
 1:10 - 2:0        command_separator
 1:10 - 1:11         `\n`
+
+==================
+An empty comment before a hash-delimited substitution
+:language(sed)
+:language(sed_ere)
+==================
+#
+s#a#b#
+---
+
+(script
+  (command_list
+    (comment)
+    (command_separator)
+    (command
+      (substitute_command
+        (command_name)
+        (delimiter)
+        (regular_expression
+          (alternation
+            (regex_branch
+              (regex_character
+                (literal)))))
+        (delimiter)
+        (replacement
+          (literal))
+        (delimiter)))))

@@ -114,17 +114,32 @@
   {
     "type": "backreference",
     "named": true,
-    "fields": {},
+    "fields": {
+      "group": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "character_escape",
+            "named": true
+          },
+          {
+            "type": "escape",
+            "named": true
+          },
+          {
+            "type": "group_number",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": false,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "character_escape",
-          "named": true
-        },
-        {
-          "type": "regex_reference",
           "named": true
         }
       ]
@@ -372,6 +387,32 @@
         },
         {
           "type": "escape",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "character_escape",
+    "named": true,
+    "fields": {
+      "argument": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "escape_argument",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "escape_introducer",
           "named": true
         }
       ]
@@ -647,7 +688,7 @@
     },
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "comment_text",
@@ -1076,10 +1117,6 @@
           "named": true
         },
         {
-          "type": "unknown_character_class",
-          "named": true
-        },
-        {
           "type": "unknown_substitution_flag",
           "named": true
         },
@@ -1494,10 +1531,6 @@
           "named": true
         },
         {
-          "type": "unknown_character_class",
-          "named": true
-        },
-        {
           "type": "unknown_command",
           "named": true
         },
@@ -1706,7 +1739,28 @@
   {
     "type": "missing_escape_character",
     "named": true,
-    "fields": {}
+    "fields": {
+      "argument": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "escape_argument",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "escape_introducer",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "missing_interval_count",
@@ -2211,6 +2265,22 @@
     }
   },
   {
+    "type": "replacement_reference",
+    "named": true,
+    "fields": {
+      "group": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "group_number",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "script",
     "named": true,
     "root": true,
@@ -2605,21 +2675,6 @@
     "fields": {}
   },
   {
-    "type": "unknown_character_class",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "class_name",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "unknown_command",
     "named": true,
     "fields": {}
@@ -2811,6 +2866,14 @@
     "named": false
   },
   {
+    "type": "#",
+    "named": false
+  },
+  {
+    "type": "\\",
+    "named": false
+  },
+  {
     "type": "address_operator",
     "named": true
   },
@@ -2828,10 +2891,6 @@
   },
   {
     "type": "case_conversion",
-    "named": true
-  },
-  {
-    "type": "character_escape",
     "named": true
   },
   {
@@ -2891,6 +2950,14 @@
     "named": true
   },
   {
+    "type": "escape_argument",
+    "named": true
+  },
+  {
+    "type": "escape_introducer",
+    "named": true
+  },
+  {
     "type": "filename_text",
     "named": true
   },
@@ -2900,6 +2967,10 @@
   },
   {
     "type": "group_close",
+    "named": true
+  },
+  {
+    "type": "group_number",
     "named": true
   },
   {
@@ -2944,14 +3015,6 @@
   },
   {
     "type": "regex_operator",
-    "named": true
-  },
-  {
-    "type": "regex_reference",
-    "named": true
-  },
-  {
-    "type": "replacement_reference",
     "named": true
   },
   {
