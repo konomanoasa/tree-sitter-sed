@@ -21,7 +21,7 @@ QUERYDIR := $(DATADIR)/tree-sitter/queries
 ABI := $(shell sed -n 's/^\#define LANGUAGE_VERSION //p' src/parser.c)
 MAJOR := $(firstword $(subst ., ,$(VERSION)))
 MACHINE := $(shell $(CC) -dumpmachine)
-override CFLAGS += -std=c17 -fPIC -fvisibility=hidden -Isrc
+override CFLAGS += -std=c17 -fPIC -fvisibility=hidden
 
 ifneq ($(findstring darwin,$(MACHINE)),)
   SHARED := lib$(NAME).dylib
@@ -51,7 +51,7 @@ $(BUILD)/sed_ere_scanner.o: sed_ere/src/scanner.c
 $(BUILD)/sed_scanner.o $(BUILD)/sed_ere_scanner.o: common/scanner.h common/tokens.h src/tree_sitter/parser.h
 
 $(OBJECTS): | $(BUILD)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+	$(CC) $(CPPFLAGS) $(CFLAGS) -I$(dir $<) -c $< -o $@
 
 $(STATIC): $(OBJECTS)
 	$(AR) rcs $@ $^
