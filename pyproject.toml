@@ -1,6 +1,6 @@
 [project]
 name = "tree-sitter-sed"
-version = "0.29.1"
+version = "0.30.0"
 description = "Tree-sitter grammars for GNU sed."
 readme = "README.md"
 license = "MIT"

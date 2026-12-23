@@ -1,5 +1,5 @@
 NAME := tree-sitter-sed
-VERSION := 0.29.1
+VERSION := 0.30.0
 DESCRIPTION := Tree-sitter grammars for GNU sed.
 HOMEPAGE_URL := https://github.com/konomanoasa/tree-sitter-sed
 
