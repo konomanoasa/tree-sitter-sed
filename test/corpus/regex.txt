@@ -387,7 +387,7 @@ s/(ab)**/x/
 0:11 - 0:12         `\n`
 
 ==================
-Unmatched group closers leave no operand (GNU BRE)
+An unmatched group closer retains the following quantifier (GNU BRE)
 :language(sed)
 ==================
 s/a\)*/x/
@@ -398,27 +398,27 @@ s/a\)*/x/
   (command_list
     (command
       (substitute_command
-        (command_name)
-        (delimiter)
+        name: (command_name)
+        opening: (delimiter)
         (regular_expression
-          (alternation
+          body: (alternation
             (regex_branch
               (regex_character
                 (literal))
-              (syntax_issue
-                (invalid_syntax
-                  (unmatched_group_close
-                    (group_close))))
-              (regex_character
-                (literal)))))
-        (delimiter)
+              (repetition
+                issue: (syntax_issue
+                  (invalid_syntax
+                    (unmatched_group_close
+                      (group_close))))
+                quantifier: (regex_operator)))))
+        separator: (delimiter)
         (replacement
           (literal))
-        (delimiter)))
+        closing: (delimiter)))
     (command_separator)))
 
 ==================
-Unmatched group closers leave no operand (GNU ERE)
+An unmatched group closer retains the following quantifier (GNU ERE)
 :language(sed_ere)
 ==================
 s/a)+/x/
@@ -429,25 +429,58 @@ s/a)+/x/
   (command_list
     (command
       (substitute_command
-        (command_name)
-        (delimiter)
+        name: (command_name)
+        opening: (delimiter)
         (regular_expression
-          (alternation
+          body: (alternation
             (regex_branch
               (regex_character
                 (literal))
-              (syntax_issue
+              (repetition
+                issue: (syntax_issue
+                  (invalid_syntax
+                    (unmatched_group_close
+                      (group_close))))
+                quantifier: (regex_operator)))))
+        separator: (delimiter)
+        (replacement
+          (literal))
+        closing: (delimiter)))
+    (command_separator)))
+
+==================
+A branch-leading quantifier is independent of an unmatched group closer (GNU ERE)
+:language(sed_ere)
+==================
+s/a)|+/x/
+
+---
+
+(script
+  (command_list
+    (command
+      (substitute_command
+        name: (command_name)
+        opening: (delimiter)
+        (regular_expression
+          body: (alternation
+            (regex_branch
+              (regex_character
+                (literal))
+              issue: (syntax_issue
                 (invalid_syntax
                   (unmatched_group_close
-                    (group_close))))
-              (syntax_issue
+                    (group_close)))))
+            (regex_operator)
+            (regex_branch
+              issue: (syntax_issue
                 (invalid_syntax
                   (invalid_regex_operator
                     (regex_operator)))))))
-        (delimiter)
+        separator: (delimiter)
         (replacement
           (literal))
-        (delimiter)))
+        closing: (delimiter)))
     (command_separator)))
 
 ==================

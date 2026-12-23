@@ -163,6 +163,11 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
       { byte: 0, deleteBytes: 0, insert: "#n\n" },
     ],
     [
+      "insert an unmatched closing brace",
+      "s/a/b/\n".repeat(reuseCommandCount),
+      { byte: 0, deleteBytes: 0, insert: "}\n" },
+    ],
+    [
       "delete a leading blank",
       ` ${"s/a/b/\n".repeat(reuseCommandCount)}`,
       { byte: 0, deleteBytes: 1, insert: "" },

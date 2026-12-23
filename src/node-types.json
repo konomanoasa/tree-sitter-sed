@@ -1858,10 +1858,6 @@
           {
             "type": "collating_symbol",
             "named": true
-          },
-          {
-            "type": "syntax_issue",
-            "named": true
           }
         ]
       },
@@ -1895,7 +1891,7 @@
       },
       "start": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "bracket_character",
@@ -1903,10 +1899,6 @@
           },
           {
             "type": "collating_symbol",
-            "named": true
-          },
-          {
-            "type": "syntax_issue",
             "named": true
           }
         ]
@@ -2146,7 +2138,7 @@
       },
       "operand": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "anchor",
@@ -2174,10 +2166,6 @@
           },
           {
             "type": "regex_character_class",
-            "named": true
-          },
-          {
-            "type": "syntax_issue",
             "named": true
           },
           {

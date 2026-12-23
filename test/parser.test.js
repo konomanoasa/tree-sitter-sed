@@ -919,6 +919,26 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
     );
   });
 
+  test(`${scope}: an address after a decoding failure in a block starts a command or precedes the closing brace`, () => {
+    for (const { suffix, reasons } of [
+      { suffix: "1p}", reasons: ["invalid_encoding"] },
+      { suffix: "/a/\n}", reasons: ["invalid_encoding", "missing_command"] },
+      { suffix: "1}", reasons: ["invalid_encoding", "excess_address"] },
+    ]) {
+      const source = Buffer.concat([
+        Buffer.from("{"),
+        Buffer.from([0xff]),
+        Buffer.from(suffix),
+      ]);
+      assert.deepEqual(
+        issueSignatures(parseSuccessfully(scope, source).nodes).map(
+          ({ reason }) => reason,
+        ),
+        reasons,
+      );
+    }
+  });
+
   test(`${scope}: zero range ends remain valid at EOF and beside decoding failures`, () => {
     const failure = Buffer.from([0xff]);
     for (const { parts, outcome } of [

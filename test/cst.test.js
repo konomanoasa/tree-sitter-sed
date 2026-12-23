@@ -71,6 +71,34 @@ function parseCorpus(text) {
   return cases;
 }
 
+const nodeLanguages = { sed, sed_ere };
+const fieldNames = [
+  ...new Set(
+    sed.nodeTypeInfo.flatMap((info) =>
+      "fields" in info ? Object.keys(info.fields) : [],
+    ),
+  ),
+];
+
+function assertFieldLookups(language, source) {
+  const parser = new Parser();
+  parser.setLanguage(language);
+  const nodes = [parser.parse(source).rootNode];
+  for (const node of nodes) {
+    const fields = node.children.map((_, index) =>
+      node.fieldNameForChild(index),
+    );
+    for (const field of fieldNames) {
+      assert.equal(
+        node.childForFieldName(field)?.id,
+        node.children[fields.indexOf(field)]?.id,
+        `${JSON.stringify(source)}: ${field} of ${node.type} at ${node.startIndex}`,
+      );
+    }
+    nodes.push(...node.children);
+  }
+}
+
 const largeCommandCount = 100_000;
 const largeTextCharacters = 1024 * 1024;
 const largeRegexCharacters = 100_000;
@@ -98,6 +126,13 @@ test("sed: corpus reader preserves source and language selection", () => {
 const corpusDirectory = join(root, "test", "corpus");
 for (const file of readdirSync(corpusDirectory).sort()) {
   const cases = parseCorpus(readFileSync(join(corpusDirectory, file), "utf8"));
+  for (const [name, language] of Object.entries(nodeLanguages)) {
+    test(`${name}: ${file}: field lookups return only direct children`, () => {
+      for (const { languages, source } of cases) {
+        if (languages.includes(name)) assertFieldLookups(language, source);
+      }
+    });
+  }
   for (const { name, languages, source } of cases) {
     for (const language of languages) {
       const grammar = grammars.find(({ name }) => name === language);
@@ -110,6 +145,75 @@ for (const file of readdirSync(corpusDirectory).sort()) {
       });
     }
   }
+}
+
+for (const [name, language] of Object.entries(nodeLanguages)) {
+  const open = language === sed_ere ? "(" : "\\(";
+  test(`${name}: nested fields belong only to their direct owner`, () => {
+    for (const source of [
+      "q5",
+      "0r file",
+      "0~0r file",
+      "+0p",
+      "1:a",
+      "1,:a",
+      ":\0a",
+      "{",
+      "}{",
+      "{p;1",
+      "#n\n1",
+      "s/a/b/gw",
+      "s//b/iw",
+      "s/a/b/2 0",
+      `/${open}a/p`,
+      `/${open}a/p;/[[:alpha:/p`,
+      "/{2/p",
+      "/[a/p",
+      "/[a-b-c]*/p",
+      "/[[:alpha:/p",
+      "/[[.a.]-[[:x/p",
+      "/[[=a=]-c]/p",
+      String.raw`/\c\*/p`,
+      String.raw`/\x5ea\x2e[\x61-\x63]\xce\xa3/p`,
+      String.raw`s/\(a\)\x5c\x31/\x41\1/`,
+    ]) {
+      assertFieldLookups(language, source);
+    }
+  });
+
+  test(`${name}: a parse resumed after any stop keeps its tree`, () => {
+    const parser = new Parser();
+    parser.setLanguage(language);
+    for (const [opening, unit, closing] of [
+      ["", "p\n}", ""],
+      ["{", "p\n\ud800\n", "}"],
+      ["/[", "a\ud800", "]/p"],
+      ["", ";", "/[[:a:]-\\"],
+    ]) {
+      for (let count = 1; count <= 45; count++) {
+        const source = opening + unit.repeat(count) + closing;
+        let callbacks = 0;
+        const countCallbacks = () => {
+          callbacks++;
+          return false;
+        };
+        const expected = parser
+          .parse(source, null, { progressCallback: countCallbacks })
+          .rootNode.toString();
+        for (let stop = 1; stop <= callbacks; stop++) {
+          let calls = 0;
+          const options = { progressCallback: () => ++calls === stop };
+          const context = `${JSON.stringify(unit)} x ${count}, stop ${stop}`;
+          assert.equal(parser.parse(source, null, options), null, context);
+          assert.equal(
+            parser.parse(source, null, options).rootNode.toString(),
+            expected,
+            context,
+          );
+        }
+      }
+    }
+  });
 }
 
 const cstSource = "# é\n1,";
