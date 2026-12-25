@@ -28,7 +28,7 @@
     }
   ],
   "metadata": {
-    "version": "0.30.0",
+    "version": "0.31.0",
     "description": "Tree-sitter grammars for GNU sed.",
     "license": "MIT",
     "links": {
