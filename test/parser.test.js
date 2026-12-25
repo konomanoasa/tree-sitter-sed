@@ -973,7 +973,7 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
     }
   });
 
-  test(`${scope}: edits preserve zero address position and print flag uniqueness`, () => {
+  test(`${scope}: edits preserve zero address positions and repeated print flags`, () => {
     for (const { source, edit, before, after } of [
       {
         source: "1,2,0p",
@@ -1008,20 +1008,20 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
       {
         source: "s/a/b/pep",
         edit: { byte: 7, deleteBytes: 0, insert: "e" },
-        before: ["duplicate_substitution_flag"],
-        after: ["duplicate_substitution_flag"],
+        before: [],
+        after: [],
       },
       {
         source: "s/a/b/pep",
         edit: { byte: 6, deleteBytes: 1, insert: "" },
-        before: ["duplicate_substitution_flag"],
+        before: [],
         after: [],
       },
       {
         source: "s/a/b/eep",
         edit: { byte: 7, deleteBytes: 0, insert: "p" },
         before: [],
-        after: ["duplicate_substitution_flag"],
+        after: [],
       },
     ]) {
       assert.deepEqual(
@@ -1043,6 +1043,54 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
         fresh,
         parseSuccessfully(scope, source, edits),
         `${source}: ${JSON.stringify(edit)}`,
+      );
+    }
+  });
+
+  test(`${scope}: editing flags retains counts, modifiers and the next command`, () => {
+    for (const { source, edit, expected } of [
+      {
+        source: "s/a/b/2g;p",
+        edit: { byte: 8, deleteBytes: 0, insert: "g00" },
+        expected: ["2", "g", "g", "00"],
+      },
+      {
+        source: "s/a/b/iM;p",
+        edit: { byte: 2, deleteBytes: 1, insert: "" },
+        expected: ["i", "M"],
+      },
+      {
+        source: "/a/IMp",
+        edit: { byte: 1, deleteBytes: 1, insert: "" },
+        expected: ["I", "M"],
+      },
+    ]) {
+      const edited = applyEdits(source, [edit]);
+      const fresh = parseSuccessfully(scope, edited);
+      const nodes = fresh.nodes;
+      assert.deepEqual(issueSignatures(nodes), [], source);
+      assert.deepEqual(
+        nodes
+          .filter(({ kind }) =>
+            ["flag", "number", "address_modifier"].includes(kind),
+          )
+          .map(({ startByte, endByte }) =>
+            edited.subarray(startByte, endByte).toString(),
+          ),
+        expected,
+        source,
+      );
+      assert.ok(
+        nodes.some(
+          ({ kind, startByte }) =>
+            kind === "simple_command" && startByte === edited.length - 1,
+        ),
+        source,
+      );
+      assertIncrementalContract(
+        fresh,
+        parseSuccessfully(scope, source, [edit]),
+        source,
       );
     }
   });

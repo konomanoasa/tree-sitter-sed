@@ -1831,7 +1831,7 @@ Backslash address delimiter
 0:4 - 0:5           name: command_name `p`
 
 ==================
-Modifier on empty regex address
+An empty address pattern retains its modifier
 :language(sed)
 :language(sed_ere)
 :cst
@@ -1847,10 +1847,7 @@ Modifier on empty regex address
 0:0 - 0:3             regex_address
 0:0 - 0:1               opening: delimiter `/`
 0:1 - 0:2               closing: delimiter `/`
-0:2 - 0:3               issue: syntax_issue
-0:2 - 0:3                 invalid_syntax
-0:2 - 0:3                   modifier_on_empty_regexp
-0:2 - 0:3                     address_modifier `M`
+0:2 - 0:3               address_modifier `M`
 0:3 - 0:4         simple_command
 0:3 - 0:4           name: command_name `p`
 

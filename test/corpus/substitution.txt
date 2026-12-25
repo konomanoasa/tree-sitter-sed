@@ -157,7 +157,7 @@ p
 1:0 - 1:1           name: command_name `p`
 
 ==================
-Invalid substitution flags
+Only the unknown flag after a modifier and zero count is invalid
 :language(sed)
 :language(sed_ere)
 ==================
@@ -176,15 +176,9 @@ s//x/Ig0k
           (literal))
         closing: (delimiter)
         (substitution_flags
-          issue: (syntax_issue
-            (invalid_syntax
-              (modifier_on_empty_regexp
-                (flag))))
           (flag)
-          issue: (syntax_issue
-            (invalid_syntax
-              (zero_occurrence
-                (number))))
+          (flag)
+          (number)
           issue: (syntax_issue
             (invalid_syntax
               (unknown_substitution_flag))))))
@@ -216,10 +210,7 @@ s/a/b/gg
 0:5 - 0:6           closing: delimiter `/`
 0:6 - 0:8           substitution_flags
 0:6 - 0:7             flag `g`
-0:7 - 0:8             issue: syntax_issue
-0:7 - 0:8               invalid_syntax
-0:7 - 0:8                 duplicate_substitution_flag
-0:7 - 0:8                   flag `g`
+0:7 - 0:8             flag `g`
 
 ==================
 Flags "pp"
@@ -247,10 +238,7 @@ s/a/b/pp
 0:5 - 0:6           closing: delimiter `/`
 0:6 - 0:8           substitution_flags
 0:6 - 0:7             flag `p`
-0:7 - 0:8             issue: syntax_issue
-0:7 - 0:8               invalid_syntax
-0:7 - 0:8                 duplicate_substitution_flag
-0:7 - 0:8                   flag `p`
+0:7 - 0:8             flag `p`
 
 ==================
 Flags "2p3"
@@ -279,10 +267,7 @@ s/a/b/2p3
 0:6 - 0:9           substitution_flags
 0:6 - 0:7             number `2`
 0:7 - 0:8             flag `p`
-0:8 - 0:9             issue: syntax_issue
-0:8 - 0:9               invalid_syntax
-0:8 - 0:9                 duplicate_substitution_flag
-0:8 - 0:9                   number `3`
+0:8 - 0:9             number `3`
 
 ==================
 Flags "0"
@@ -309,10 +294,7 @@ s/a/b/0
 0:4 - 0:5             literal `b`
 0:5 - 0:6           closing: delimiter `/`
 0:6 - 0:7           substitution_flags
-0:6 - 0:7             issue: syntax_issue
-0:6 - 0:7               incomplete_syntax
-0:6 - 0:7                 zero_occurrence
-0:6 - 0:7                   number `0`
+0:6 - 0:7             number `0`
 
 ==================
 Flags "0 "
@@ -339,10 +321,7 @@ s/a/b/0
 0:4 - 0:5             literal `b`
 0:5 - 0:6           closing: delimiter `/`
 0:6 - 0:7           substitution_flags
-0:6 - 0:7             issue: syntax_issue
-0:6 - 0:7               invalid_syntax
-0:6 - 0:7                 zero_occurrence
-0:6 - 0:7                   number `0`
+0:6 - 0:7             number `0`
 
 ==================
 Flags "k"
@@ -374,7 +353,7 @@ s/a/b/k
 0:6 - 0:7                 unknown_substitution_flag `k`
 
 ==================
-Print flag remains duplicated across evaluation
+Print flags on both sides of evaluation keep their positions
 :language(sed)
 :language(sed_ere)
 :cst
@@ -400,13 +379,10 @@ s/a/b/pep
 0:6 - 0:9           substitution_flags
 0:6 - 0:7             flag `p`
 0:7 - 0:8             flag `e`
-0:8 - 0:9             issue: syntax_issue
-0:8 - 0:9               invalid_syntax
-0:8 - 0:9                 duplicate_substitution_flag
-0:8 - 0:9                   flag `p`
+0:8 - 0:9             flag `p`
 
 ==================
-Each additional print flag is duplicated across evaluation
+Each print flag remains a separate leaf across evaluations
 :language(sed)
 :language(sed_ere)
 :cst
@@ -432,18 +408,12 @@ s/a/b/pepep
 0:6  - 0:11           substitution_flags
 0:6  - 0:7              flag `p`
 0:7  - 0:8              flag `e`
-0:8  - 0:9              issue: syntax_issue
-0:8  - 0:9                invalid_syntax
-0:8  - 0:9                  duplicate_substitution_flag
-0:8  - 0:9                    flag `p`
+0:8  - 0:9              flag `p`
 0:9  - 0:10             flag `e`
-0:10 - 0:11             issue: syntax_issue
-0:10 - 0:11               invalid_syntax
-0:10 - 0:11                 duplicate_substitution_flag
-0:10 - 0:11                   flag `p`
+0:10 - 0:11             flag `p`
 
 ==================
-Duplicate zero occurrence
+A second occurrence count of zero remains a number
 :language(sed)
 :language(sed_ere)
 :cst
@@ -468,13 +438,7 @@ s/a/b/2 0;p
 0:5  - 0:6            closing: delimiter `/`
 0:6  - 0:9            substitution_flags
 0:6  - 0:7              number `2`
-0:8  - 0:9              issue: syntax_issue
-0:8  - 0:9                invalid_syntax
-0:8  - 0:9                  duplicate_substitution_flag
-0:8  - 0:9                    issue: syntax_issue
-0:8  - 0:9                      invalid_syntax
-0:8  - 0:9                        zero_occurrence
-0:8  - 0:9                          number `0`
+0:8  - 0:9              number `0`
 0:9  - 0:10       command_separator `;`
 0:10 - 0:11       command
 0:10 - 0:11         simple_command
@@ -1197,7 +1161,7 @@ s/a/b/
 0:6 - 0:7                 unknown_substitution_flag `\r`
 
 ==================
-Modifier on empty expression
+An empty pattern retains its substitution modifier
 :language(sed)
 :language(sed_ere)
 :cst
@@ -1216,10 +1180,7 @@ s//b/i
 0:3 - 0:4             literal `b`
 0:4 - 0:5           closing: delimiter `/`
 0:5 - 0:6           substitution_flags
-0:5 - 0:6             issue: syntax_issue
-0:5 - 0:6               invalid_syntax
-0:5 - 0:6                 modifier_on_empty_regexp
-0:5 - 0:6                   flag `i`
+0:5 - 0:6             flag `i`
 
 ==================
 Leading NUL in write filename

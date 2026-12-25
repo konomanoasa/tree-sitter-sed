@@ -82,24 +82,11 @@ const tokens = [
   "invalid_control_escape",
   "incomplete_control_escape",
   "invalid_encoding",
-  "global_flag",
-  "print_flag",
-  "evaluate_flag",
-  "match_flag",
+  "substitution_flag",
   "write_flag",
   "unknown_flag",
   "pending_flag",
   "escape_argument",
-];
-
-const GLOBAL_FLAG = 1;
-const PRINT_FLAG = 2;
-const OCCURRENCE_FLAG = 4;
-
-const countedFlags = [
-  { token: "global_flag", type: "flag", bit: GLOBAL_FLAG },
-  { token: "print_flag", type: "flag", bit: PRINT_FLAG },
-  { token: "number", type: "number", bit: OCCURRENCE_FLAG },
 ];
 
 const issue = ($, id, outcome = "invalid") =>
@@ -200,28 +187,7 @@ const issueDefinitions = [
   ],
   ["unknown_substitution_flag", "invalid", ($) => $._unknown_flag],
   ["unknown_substitution_flag", "incomplete", ($) => $._pending_flag],
-  ...countedFlags.map(({ token, type }) => [
-    `duplicate_${token}`,
-    "invalid",
-    ($) => leaf($, token, type),
-    "duplicate_substitution_flag",
-  ]),
-  ["zero_occurrence", "invalid", ($) => leaf($, "invalid_zero", "number")],
-  ["zero_occurrence", "incomplete", ($) => leaf($, "pending_zero", "number")],
-  [
-    "duplicate_zero_occurrence",
-    "invalid",
-    ($) => invalidOrIncomplete($, "zero_occurrence"),
-    "duplicate_substitution_flag",
-  ],
-  ["modifier_on_empty_regexp", "invalid", ($) => leaf($, "match_flag", "flag")],
-  [
-    "address_modifier_on_empty_regexp",
-    "invalid",
-    ($) => leaf($, "address_modifier", "address_modifier"),
-    "modifier_on_empty_regexp",
-  ],
-  // Without this alias, the reason loses its literal child.
+  // Preserve the literal child.
   ["unmatched_closing_brace", "invalid", () => alias("}", "}")],
   ["duplicate_negation", "invalid", () => "!"],
   [
@@ -449,59 +415,6 @@ const compoundTerm = ($, opening, closing, name, content) =>
     ),
     compoundClose($, closing),
   );
-const substitutionTail = ($, flags) => [
-  field("separator", closingDelimiter($, "pattern_end", "unterminated_regex")),
-  optional($.replacement),
-  field(
-    "closing",
-    closingDelimiter($, "replacement_end", "unterminated_operand"),
-  ),
-  optional(flags),
-];
-const flags = ($, empty) =>
-  choice($.write_flag, seq($[`_flags_${empty}_0`], optional($.write_flag)));
-
-function flagRules() {
-  const rules = {};
-  for (const empty of [0, 1]) {
-    for (let seen = 0; seen < 8; seen++) {
-      rules[`_flags_${empty}_${seen}`] = ($) => {
-        const then = (next) => optional($[`_flags_${empty}_${next}`]);
-        return prec.right(
-          choice(
-            ...countedFlags.map(({ token, type, bit }) =>
-              seq(
-                seen & bit
-                  ? issue($, `duplicate_${token}`)
-                  : leaf($, token, type),
-                then(seen | bit),
-              ),
-            ),
-            seq(
-              seen & OCCURRENCE_FLAG
-                ? issue($, "duplicate_zero_occurrence")
-                : invalidOrIncomplete($, "zero_occurrence"),
-              then(seen | OCCURRENCE_FLAG),
-            ),
-            seq(
-              choice(
-                leaf($, "evaluate_flag", "flag"),
-                empty
-                  ? issue($, "modifier_on_empty_regexp")
-                  : leaf($, "match_flag", "flag"),
-                invalidOrIncomplete($, "unknown_substitution_flag"),
-                issue($, "invalid_encoding"),
-              ),
-              then(seen),
-            ),
-          ),
-        );
-      };
-    }
-  }
-  return rules;
-}
-
 export default function defineGrammar(name) {
   return grammar({
     name,
@@ -541,7 +454,7 @@ export default function defineGrammar(name) {
         untilIssue($._commands, issue($, "invalid_encoding")),
       _commands: ($) =>
         repeat1(choice($.command, $.command_separator, $.comment)),
-      // Share parse states across the first issue for command reuse.
+      // Reuse commands across the first issue.
       _last_commands: ($) => $._commands,
       command_separator: ($) => $._separator,
       command: ($) => {
@@ -689,13 +602,9 @@ export default function defineGrammar(name) {
           ),
           seq(
             field("opening", leaf($, "regex_start", "delimiter")),
-            choice(
-              seq($.regular_expression, closing, repeat($.address_modifier)),
-              seq(
-                closing,
-                repeat(issue($, "address_modifier_on_empty_regexp")),
-              ),
-            ),
+            optional($.regular_expression),
+            closing,
+            repeat($.address_modifier),
           ),
         );
       },
@@ -802,25 +711,43 @@ export default function defineGrammar(name) {
             choice(
               seq(
                 field("opening", leaf($, "pattern_start", "delimiter")),
-                choice(
-                  seq(
-                    $.regular_expression,
-                    ...substitutionTail($, $.substitution_flags),
-                  ),
-                  seq(
-                    ...substitutionTail(
-                      $,
-                      alias($.empty_regexp_flags, $.substitution_flags),
-                    ),
+                optional($.regular_expression),
+                field(
+                  "separator",
+                  closingDelimiter($, "pattern_end", "unterminated_regex"),
+                ),
+                optional($.replacement),
+                field(
+                  "closing",
+                  closingDelimiter(
+                    $,
+                    "replacement_end",
+                    "unterminated_operand",
                   ),
                 ),
+                optional($.substitution_flags),
               ),
               ...openingDelimiterRecovery($),
             ),
           ),
         ),
-      substitution_flags: ($) => flags($, 0),
-      empty_regexp_flags: ($) => flags($, 1),
+      substitution_flags: ($) =>
+        choice(
+          $.write_flag,
+          prec.right(
+            seq(
+              repeat1(
+                choice(
+                  leaf($, "substitution_flag", "flag"),
+                  leaf($, "number", "number"),
+                  invalidOrIncomplete($, "unknown_substitution_flag"),
+                  issue($, "invalid_encoding"),
+                ),
+              ),
+              optional($.write_flag),
+            ),
+          ),
+        ),
       write_flag: ($) => seq(leaf($, "write_flag", "flag"), fileOperand($)),
       replacement_reference: ($) =>
         seq(
@@ -1063,7 +990,6 @@ export default function defineGrammar(name) {
           $.collating_element,
         ),
       _unknown_command: () => /[^ \t\n;{}abcdDeFgGhHilnNpPqQrRstTvwWxyz=:]/,
-      ...flagRules(),
       ...defineIssueRules(issueDefinitions),
     },
   });

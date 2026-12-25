@@ -777,7 +777,7 @@ static inline enum Token term_opening(Unit u, int32_t marker) {
       return VARIANT(u, EQUIVALENCE_OPEN);
   }
 }
-// Even a literal hyphen needs lookahead for edits that turn it into a range operator.
+// Literal hyphens can become range operators after edits.
 static inline bool scan_hyphen(
   TSLexer *lexer,
   Scanner *s,
@@ -1177,33 +1177,14 @@ static inline bool scan_delimiter_start(
   reset_regex(s);
   return consume(lexer, valid, start);
 }
-static inline enum Token flag(int32_t c) {
-  switch (c) {
-    case 'g':
-      return GLOBAL_FLAG;
-    case 'p':
-      return PRINT_FLAG;
-    case 'e':
-      return EVALUATE_FLAG;
-    case 'w':
-      return WRITE_FLAG;
-    case 'i':
-    case 'I':
-    case 'm':
-    case 'M':
-      return MATCH_FLAG;
-    default:
-      return UNKNOWN_FLAG;
-  }
-}
 static inline bool scan_flag(TSLexer *lexer, Scanner *s, const bool *valid) {
   lexer->mark_end(lexer);
   skip_blanks(lexer);
   if (!decoded_input(lexer)) return invalid_encoding(lexer, s, valid);
   int32_t c = lexer->lookahead;
   if (digit(c)) {
-    if (!scan_digits(lexer)) return emit(lexer, valid, NUMBER);
-    return emit(lexer, valid, lexer->eof(lexer) ? PENDING_ZERO : INVALID_ZERO);
+    scan_digits(lexer);
+    return emit(lexer, valid, NUMBER);
   }
   if (c == '\r') {
     advance(lexer);
@@ -1214,8 +1195,15 @@ static inline bool scan_flag(TSLexer *lexer, Scanner *s, const bool *valid) {
         lexer->eof(lexer) ? PENDING_FLAG : UNKNOWN_FLAG
       );
   } else if (!command_end(lexer)) {
-    if (c == 'w') s->mode = NORMAL;
-    return consume(lexer, valid, flag(c));
+    if (c == 'w') {
+      s->mode = NORMAL;
+      return consume(lexer, valid, WRITE_FLAG);
+    }
+    return consume(
+      lexer,
+      valid,
+      one_of(c, "gpeiImM") ? SUBSTITUTION_FLAG : UNKNOWN_FLAG
+    );
   }
   s->mode = NORMAL;
   return marked(lexer, valid, COMMAND_END);
