@@ -59,6 +59,7 @@ static void check_regex_restoration(
   Input input = input_for(source, strlen(source));
   bool valid[TOKEN_COUNT] = {false};
   valid[PATTERN_START] = true;
+  valid[INVALID_DELIMITER] = true;
   assert(scan(&scanner, &input.lexer, valid));
   assert(input.lexer.result_symbol == PATTERN_START);
   rewind_to_end(&input);

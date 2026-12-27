@@ -137,13 +137,14 @@ static inline void finish_token(TSLexer *lexer) {
   ((LookaheadLexer *)lexer)->finished = true;
 }
 
+// The values that an escape cut by the end of input can still take.
 typedef struct {
   unsigned radix;
   unsigned remaining;
   unsigned prefix;
-  bool character;
+  bool any;
   bool control;
-  bool continued;
+  bool exact;
 } Completion;
 
 typedef struct {
@@ -195,9 +196,6 @@ static inline bool term_marker(int32_t c) {
 static inline bool regex_opening(int32_t c) {
   return c == '/' || c == '\\';
 }
-static inline bool unusable_delimiter(int32_t c) {
-  return c == 0 || c == '\n' || c > 127;
-}
 static inline bool regex_mode(const Scanner *s) {
   return s->mode == ADDRESS || s->mode == PATTERN;
 }
@@ -222,6 +220,13 @@ static inline bool failed(Unit u) {
 }
 static inline bool host_escapable(const Scanner *s, int32_t c) {
   return c == s->delimiter || c == '\n';
+}
+static inline bool at_host_escapable(TSLexer *lexer, const Scanner *s) {
+  return !lexer->eof(lexer) && host_escapable(s, lexer->lookahead);
+}
+static inline bool next_host_escapable(TSLexer *lexer, const Scanner *s) {
+  int32_t next = peek_next(lexer);
+  return !next_eof(lexer) && host_escapable(s, next);
 }
 static inline bool host_boundary(TSLexer *lexer, const Scanner *s) {
   return lexer->eof(lexer) ||
@@ -336,16 +341,13 @@ static inline void read_control_escape(TSLexer *lexer, Scanner *s, Unit *u) {
     if (lexer->lookahead == '\\' || lexer->lookahead == '\n')
       advance_host(lexer, s);
   } else if (c == '\\') {
-    if (
-      (!regex_mode(s) || s->host_escaped) &&
-      (lexer->lookahead == s->delimiter || lexer->lookahead == '\n')
-    ) {
+    if ((!regex_mode(s) || s->host_escaped) && at_host_escapable(lexer, s)) {
       u->invalid_control = !regex_mode(s) && lexer->lookahead == '&';
       c = lexer->lookahead;
       advance_host(lexer, s);
     } else if (lexer->lookahead == '\\') {
       u->invalid_control =
-        regex_mode(s) && host_plain(s) && host_escapable(s, peek_next(lexer));
+        regex_mode(s) && host_plain(s) && next_host_escapable(lexer, s);
       if (!u->invalid_control) advance_host(lexer, s);
     } else if (decoded_input(lexer)) {
       u->invalid_control = true;
@@ -358,13 +360,15 @@ static inline void read_control_escape(TSLexer *lexer, Scanner *s, Unit *u) {
   if (c >= 'a' && c <= 'z') c -= 32;
   u->value = c ^ 64;
 }
-static inline void read_numeric_escape(
-  TSLexer *lexer,
-  Scanner *s,
-  Unit *u,
-  unsigned radix,
-  unsigned limit
-) {
+static inline unsigned escape_radix(int32_t c) {
+  return c == 'x' ? 16 : c == 'o' ? 8 : c == 'd' ? 10 : 0;
+}
+static inline unsigned escape_digits(unsigned radix) {
+  return radix == 16 ? 2 : 3;
+}
+static inline void
+read_numeric_escape(TSLexer *lexer, Scanner *s, Unit *u, unsigned radix) {
+  const unsigned limit = escape_digits(radix);
   unsigned value = 0, count = 0;
   bool continued = false;
   while (count < limit && !host_boundary(lexer, s)) {
@@ -390,13 +394,24 @@ static inline void read_numeric_escape(
       .prefix = continued
         ? value * radix + (unsigned)radix_digit(s->delimiter, radix)
         : value,
-      .continued = continued,
+      .exact = continued,
     };
   if (count) u->value = (int32_t)(value & 255);
   else {
     u->encoded = false;
     u->quoted = true;
   }
+}
+// The second backslash of a pair at the end of input can escape the delimiter.
+static inline Completion pair_completion(int32_t delimiter) {
+  unsigned radix = escape_radix(delimiter);
+  if (radix)
+    return (Completion){.radix = radix, .remaining = escape_digits(radix)};
+  return (Completion){
+    .prefix = '\\',
+    .control = delimiter == 'c',
+    .exact = delimiter == '}',
+  };
 }
 static inline Unit read_unit(TSLexer *lexer, Scanner *s, bool partner) {
   decoded_input(lexer);
@@ -412,7 +427,7 @@ static inline Unit read_unit(TSLexer *lexer, Scanner *s, bool partner) {
   if (u.value != '\\') return u;
   if (lexer->eof(lexer) || (!raw && host_boundary(lexer, s))) {
     u.incomplete = !s->bracket;
-    u.completion.character = lexer->eof(lexer);
+    u.completion.any = lexer->eof(lexer);
     return u;
   }
   if (!decoded_input(lexer)) return u;
@@ -431,6 +446,11 @@ static inline Unit read_unit(TSLexer *lexer, Scanner *s, bool partner) {
     )
       start_partner(lexer);
     advance_host(lexer, s);
+    if (lexer->eof(lexer)) {
+      u.completion = pair_completion(s->delimiter);
+      u.quoted = true;
+      return u;
+    }
     c = lexer->lookahead;
     bool letter = escape_letter(c);
     if (!host_escapable(s, c) || (s->bracket && !letter)) {
@@ -465,10 +485,10 @@ static inline Unit read_unit(TSLexer *lexer, Scanner *s, bool partner) {
   u.encoded = escape_letter(c);
   u.quoted = !u.encoded;
   start_argument(lexer);
+  unsigned radix = escape_radix(c);
   if (c == 'c') read_control_escape(lexer, s, &u);
-  else if (c == 'x') read_numeric_escape(lexer, s, &u, 16, 2);
-  else if (c == 'o') read_numeric_escape(lexer, s, &u, 8, 3);
-  else if (c == 'd') read_numeric_escape(lexer, s, &u, 10, 3);
+  else if (radix) read_numeric_escape(lexer, s, &u, radix);
+  u.encoded = u.encoded || partner;
   return u;
 }
 static inline Unit unit(TSLexer *lexer, Scanner *s) {
@@ -486,8 +506,11 @@ static inline Unit regex_unit(TSLexer *lexer, Scanner *s) {
   s->leftover_split = false;
   Unit u = unit(lexer, s);
   if (u.value == '\\' && !u.quoted && !s->bracket) {
-    if (host_boundary(lexer, s)) u.incomplete = true;
-    else if (!decoded_input(lexer)) {
+    if (host_boundary(lexer, s)) {
+      u.incomplete = true;
+      u.completion.prefix = '\\';
+      u.completion.exact = lexer->eof(lexer);
+    } else if (!decoded_input(lexer)) {
       u.value = lexer->lookahead;
       u.quoted = true;
     } else {
@@ -505,20 +528,20 @@ static inline Unit regex_unit(TSLexer *lexer, Scanner *s) {
   }
   return u;
 }
+static inline enum Token variant(Unit u, enum Token plain, enum Token encoded) {
+  return u.encoded ? encoded : u.host_escape ? escaped_symbol(plain) : plain;
+}
+#define VARIANT(u, token) variant(u, token, token##_ENCODED)
 static inline bool
 escape_issue(TSLexer *lexer, const Scanner *s, const bool *valid, Unit u) {
   enum Token token = s->mode == TEXT ? ESCAPE
-    : lexer->eof(lexer)              ? INCOMPLETE_ESCAPE
-                                     : INVALID_ESCAPE;
+    : lexer->eof(lexer)              ? VARIANT(u, INCOMPLETE_ESCAPE)
+                                     : VARIANT(u, INVALID_ESCAPE);
   if (u.invalid_control)
     token = u.incomplete || s->text_eof ? INCOMPLETE_CONTROL_ESCAPE
                                         : INVALID_CONTROL_ESCAPE;
   return emit(lexer, valid, token);
 }
-static inline enum Token variant(Unit u, enum Token plain, enum Token encoded) {
-  return u.encoded ? encoded : u.host_escape ? escaped_symbol(plain) : plain;
-}
-#define VARIANT(u, token) variant(u, token, token##_ENCODED)
 static inline enum Token regex_character(Unit u) {
   return u.encoded                ? REGEX_CHARACTER_ESCAPE
     : (u.quoted || u.host_escape) ? REGEX_ESCAPE
@@ -557,8 +580,7 @@ static inline bool misplaced_class(TSLexer *lexer, Scanner state) {
 static inline bool completes_character(Unit u, unsigned character) {
   Completion c = u.completion;
   if (c.control) return (character ^ 64) - 'a' > 'z' - 'a';
-  if (c.character || (c.continued && ((character - c.prefix) & 255) == 0))
-    return true;
+  if (c.any || (c.exact && ((character - c.prefix) & 255) == 0)) return true;
   unsigned low = c.prefix, width = 1;
   for (unsigned i = 0; i < c.remaining; i++) {
     low *= c.radix;
@@ -566,15 +588,6 @@ static inline bool completes_character(Unit u, unsigned character) {
     if (((character - low) & 255) < width) return true;
   }
   return false;
-}
-static inline bool cut(TSLexer *lexer, Unit u) {
-  return lexer->eof(lexer) || u.completion.continued;
-}
-static inline bool may_fail(const Scanner *s, Unit u) {
-  if (u.incomplete)
-    return !(u.encoded && u.quoted && u.value == '\\') || s->delimiter != 'c';
-  return s->host_escaped ||
-    (!(u.encoded && u.quoted) && completes_character(u, '\\'));
 }
 static inline bool completes_interval(Unit u, bool comma, bool close) {
   bool quoted = u.quoted && u.encoded;
@@ -661,12 +674,8 @@ static inline enum Token literal_interval(TSLexer *lexer, Scanner state) {
     }
     bool close = count || comma || uncertain;
     if (u.value == '}' && u.quoted && close) return REGEX_ESCAPE;
-    if (
-      (cut(lexer, u) && may_fail(&state, u)) ||
-      completes_interval(u, !comma, close)
-    )
-      return INCOMPLETE_INTERVAL_SYNTAX;
-    return INVALID_INTERVAL_SYNTAX;
+    return completes_interval(u, !comma, close) ? INCOMPLETE_INTERVAL_SYNTAX
+                                                : INVALID_INTERVAL_SYNTAX;
   }
   if (uncertain) return REGEX_ESCAPE;
   return lexer->eof(lexer) ? INCOMPLETE_INTERVAL_SYNTAX
@@ -745,8 +754,7 @@ scan_interval_unit(TSLexer *lexer, Scanner *s, const bool *valid, Unit u) {
     return emit(lexer, valid, VARIANT(u, INTERVAL_COMMA));
   }
   if (u.encoded || u.quoted || u.host_escape) {
-    bool pending = (cut(lexer, u) && may_fail(s, u)) ||
-      completes_interval(u, allow_comma, true);
+    bool pending = completes_interval(u, allow_comma, true);
     return emit(
       lexer,
       valid,
@@ -1096,7 +1104,56 @@ static inline bool scan_digits(TSLexer *lexer) {
   } while (digit(lexer->lookahead));
   return zero;
 }
-static inline enum Token zero_address(TSLexer *lexer) {
+static inline void advance_digits(TSLexer *lexer) {
+  while (digit(lexer->lookahead)) advance(lexer);
+}
+static inline void advance_regex_address(TSLexer *lexer) {
+  if (lexer->lookahead == '\\') advance(lexer);
+  if (line_end(lexer) || !decoded_input(lexer)) return;
+  int32_t delimiter = lexer->lookahead;
+  advance(lexer);
+  if (delimiter > 127) return;
+  Scanner s = {.mode = ADDRESS, .delimiter = (uint8_t)delimiter};
+  while (!host_boundary(lexer, &s)) advance_host(lexer, &s);
+  if (line_end(lexer)) return;
+  do advance(lexer);
+  while (one_of(lexer->lookahead, " \tIM"));
+}
+static inline void advance_address(TSLexer *lexer) {
+  if (regex_opening(lexer->lookahead)) {
+    advance_regex_address(lexer);
+    return;
+  }
+  if (lexer->lookahead == '$') {
+    advance(lexer);
+    return;
+  }
+  if (lexer->lookahead != '+') {
+    advance_digits(lexer);
+    advance_blanks(lexer);
+    if (lexer->lookahead != '~') return;
+  }
+  advance(lexer);
+  advance_blanks(lexer);
+  advance_digits(lexer);
+}
+static inline enum Token address_start(TSLexer *lexer, const bool *valid) {
+  finish_token(lexer);
+  for (;;) {
+    advance_address(lexer);
+    advance_blanks(lexer);
+    if (lexer->lookahead != ',') break;
+    advance(lexer);
+    advance_blanks(lexer);
+  }
+  while (lexer->lookahead == '!' || blank(lexer->lookahead)) advance(lexer);
+  int32_t c = lexer->lookahead;
+  if (one_of(c, "qQ")) return SINGLE_ADDRESS_START;
+  return one_of(c, ":#") || (c == '}' && valid[BLOCK_CLOSE])
+    ? FORBIDDEN_ADDRESS_START
+    : ADDRESS_START;
+}
+static inline enum Token zero_address(TSLexer *lexer, const bool *valid) {
   advance_blanks(lexer);
   if (lexer->lookahead == '~') {
     advance(lexer);
@@ -1108,7 +1165,8 @@ static inline enum Token zero_address(TSLexer *lexer) {
   if (lexer->lookahead == ',') {
     advance(lexer);
     advance_blanks(lexer);
-    if (regex_opening(lexer->lookahead)) return ZERO_NUMBER;
+    if (regex_opening(lexer->lookahead) && valid[ZERO_NUMBER])
+      return ZERO_NUMBER;
   } else if (lexer->lookahead == 'r') return ZERO_NUMBER;
   if (!decoded_input(lexer)) return NUMBER;
   return lexer->eof(lexer) ? PENDING_ZERO : INVALID_ZERO;
@@ -1163,13 +1221,9 @@ static inline bool scan_delimiter_start(
   enum Token start
 ) {
   if (line_end(lexer)) return missing(lexer, s, valid);
-  if (start == REGEX_START && lexer->lookahead == '\\') {
-    advance(lexer);
-    if (!decoded_input(lexer) || unusable_delimiter(lexer->lookahead))
-      return emit(lexer, valid, INVALID_ADDRESS_PREFIX);
-  }
-  if (unusable_delimiter(lexer->lookahead))
-    return consume(lexer, valid, INVALID_DELIMITER);
+  if (valid[ADDRESS_PREFIX] && lexer->lookahead == '\\')
+    return consume(lexer, valid, ADDRESS_PREFIX);
+  if (lexer->lookahead > 127) return consume(lexer, valid, INVALID_DELIMITER);
   s->delimiter = (uint8_t)lexer->lookahead;
   s->mode = start == REGEX_START ? ADDRESS
     : start == PATTERN_START     ? PATTERN
@@ -1211,11 +1265,7 @@ static inline bool scan_flag(TSLexer *lexer, Scanner *s, const bool *valid) {
 static inline bool scan_normal(TSLexer *lexer, Scanner *s, const bool *valid) {
   if (valid[UNEXPECTED_COMMAND_TEXT] && scan_command_recovery(lexer, s, valid))
     return true;
-  if (
-    !valid[PATTERN_START] &&
-    !valid[TRANSLATION_START] &&
-    layout_blank(lexer->lookahead, valid)
-  )
+  if (!valid[INVALID_DELIMITER] && layout_blank(lexer->lookahead, valid))
     return scan_layout(lexer, valid);
   lexer->mark_end(lexer);
   if (valid[TEXT_START] && !lexer->eof(lexer))
@@ -1234,10 +1284,18 @@ static inline bool scan_normal(TSLexer *lexer, Scanner *s, const bool *valid) {
   if (!decoded_input(lexer))
     return marked(lexer, valid, DECODE_BOUNDARY) ||
       invalid_encoding(lexer, s, valid);
+  if (
+    valid[FORBIDDEN_ADDRESS_START] &&
+    (digit(lexer->lookahead) || one_of(lexer->lookahead, "$/\\+~,"))
+  )
+    return marked(lexer, valid, address_start(lexer, valid));
   enum Token start = valid[PATTERN_START] ? PATTERN_START
     : valid[TRANSLATION_START]            ? TRANSLATION_START
                                           : REGEX_START;
-  if (valid[start] && (start != REGEX_START || regex_opening(lexer->lookahead)))
+  if (
+    valid[start] &&
+    (valid[INVALID_DELIMITER] || regex_opening(lexer->lookahead))
+  )
     return scan_delimiter_start(lexer, s, valid, start);
   if (valid[INVALID_DELIMITER] && !line_end(lexer))
     return consume(lexer, valid, INVALID_DELIMITER);
@@ -1252,9 +1310,9 @@ static inline bool scan_normal(TSLexer *lexer, Scanner *s, const bool *valid) {
     return marked(
       lexer,
       valid,
-      !zero || !valid[ZERO_NUMBER] ? NUMBER
-        : valid[FIRST_ADDRESS_GAP] ? zero_address(lexer)
-                                   : ZERO_NUMBER
+      zero && valid[FIRST_ADDRESS_GAP] ? zero_address(lexer, valid)
+        : zero && valid[ZERO_NUMBER]   ? ZERO_NUMBER
+                                       : NUMBER
     );
   }
   if (valid[FIRST_ADDRESS_GAP] && lexer->lookahead == ',')
@@ -1283,33 +1341,32 @@ static inline bool scan_normal(TSLexer *lexer, Scanner *s, const bool *valid) {
 }
 static inline bool
 scan_argument(TSLexer *lexer, Scanner *s, const bool *valid) {
-  enum Token symbol = ESCAPE_ARGUMENT;
-  unsigned count = s->argument_remaining;
-  if (!count) {
-    count = s->suffix_length;
-    s->suffix_length = 0;
+  enum Token token = ESCAPE_ARGUMENT;
+  uint8_t escape = 2;
+  if (!s->argument_remaining) {
     enum Token number = REFERENCE_NUMBER;
-    if (count > 1) {
+    if (s->suffix_length > 1) {
       int32_t next = peek_next(lexer);
       number =
         digit(next) ? REFERENCE_NUMBER_ESCAPED : REFERENCE_NUMBER_ENCODED;
-      unsigned introducer = count > 2 && next == '\\' ? 3 : 2;
-      s->argument_remaining = (uint8_t)(count - introducer);
-      count = introducer;
+      if (next == '\\' && s->suffix_length > 2) escape = 3;
     }
-    if (valid[number]) symbol = number;
-  } else if (lexer->lookahead == '\\') {
-    count = count > 1 ? 2 : 1;
-    s->argument_remaining -= (uint8_t)count;
-  } else {
-    do {
-      advance(lexer);
-      s->argument_remaining--;
-    } while (s->argument_remaining && lexer->lookahead != '\\');
-    count = 0;
+    if (valid[number]) token = number;
+    s->argument_remaining = s->suffix_length;
+    s->suffix_length = 0;
   }
-  while (count--) advance(lexer);
-  return emit(lexer, valid, symbol);
+  // Each leaf starts at a backslash or ends before one.
+  bool escaped = lexer->lookahead == '\\';
+  uint8_t length = 0;
+  do {
+    advance(lexer);
+    length++;
+  } while (
+    length < s->argument_remaining &&
+    (escaped ? length < escape : lexer->lookahead != '\\')
+  );
+  s->argument_remaining -= length;
+  return emit(lexer, valid, token);
 }
 static inline bool split_leftover(TSLexer *lexer, Scanner s) {
   if (!regex_mode(&s) || !s.verbatim || s.bracket) return false;

@@ -1966,8 +1966,9 @@ s/\x5c/x/
 0:2 - 0:6                 issue: syntax_issue
 0:2 - 0:6                   invalid_syntax
 0:2 - 0:6                     missing_escape_character
-0:2 - 0:4                       escape_introducer `\\x`
-0:4 - 0:6                       argument: escape_argument `5c`
+0:2 - 0:6                       character_escape
+0:2 - 0:4                         escape_introducer `\\x`
+0:4 - 0:6                         argument: escape_argument `5c`
 0:6 - 0:7           separator: delimiter `/`
 0:7 - 0:8           replacement
 0:7 - 0:8             literal `x`
@@ -2413,7 +2414,9 @@ Escapes after the backslash left by an encoded pair
 3:3  - 3:5                          argument: escape_argument `5c`
 3:5  - 3:6                          argument: escape_argument `\\`
 3:6  - 3:9                      regex_character
-3:6  - 3:9                        escape `\\\\x`
+3:6  - 3:9                        character_escape
+3:6  - 3:7                          escape_introducer `\\`
+3:7  - 3:9                          argument: escape_argument `\\x`
 3:9  - 3:10                     regex_character
 3:9  - 3:10                       literal `g`
 3:10 - 3:11               closing: delimiter `/`

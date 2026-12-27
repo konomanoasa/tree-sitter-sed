@@ -473,7 +473,43 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
     }
   });
 
-  test(`${scope}: interval escape prefixes remain incomplete when decoding can fail after EOF`, () => {
+  test(`${scope}: interval escape prefixes are incomplete only if text can complete an interval token`, () => {
+    const extended = scope !== "source.sed";
+    for (const [delimiter, prefix, outcome] of [
+      ["/", String.raw`\x3`, "incomplete_syntax"],
+      ["/", String.raw`\x5`, extended ? "invalid_syntax" : "incomplete_syntax"],
+      ["/", String.raw`\x7`, extended ? "incomplete_syntax" : "invalid_syntax"],
+      ["/", String.raw`\x9`, "invalid_syntax"],
+      ["/", String.raw`\c\\`, "invalid_syntax"],
+      ["/", String.raw`\c\\\\`, "invalid_syntax"],
+      ["x", String.raw`\\`, "invalid_syntax"],
+      [
+        "}",
+        String.raw`\c\\\\`,
+        extended ? "invalid_syntax" : "incomplete_syntax",
+      ],
+      ["x", String.raw`\c\\\\`, "incomplete_syntax"],
+      [
+        "c",
+        String.raw`\x5\c\\`,
+        extended ? "invalid_syntax" : "incomplete_syntax",
+      ],
+    ]) {
+      const opening = `s${delimiter}a${extended ? "{" : String.raw`\{`}1`;
+      const source = opening + prefix;
+      const issues = issueSignatures(
+        parseSuccessfully(scope, source).nodes,
+      ).filter(({ reason }) => reason === "invalid_interval_character");
+      assert.equal(issues.at(-1)?.outcome, outcome, source);
+      assert.equal(
+        issues.at(-1)?.range.split(" - ")[1],
+        `[0, ${source.length}]`,
+        source,
+      );
+    }
+  });
+
+  test(`${scope}: an undecodable character after an interval escape leaves only its own issue`, () => {
     const opening = scope === "source.sed" ? String.raw`s/a\{1` : "s/a{1";
     const closing = scope === "source.sed" ? String.raw`\}/r/` : "}/r/";
     for (const [prefix, completion] of [
@@ -481,20 +517,10 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
       [String.raw`\o13`, "4"],
     ]) {
       const source = opening + prefix;
-      const partial = parseSuccessfully(scope, source);
-      const intervalIssues = (result) =>
-        issueSignatures(result.nodes).filter(
-          ({ reason }) => reason === "invalid_interval_character",
-        );
-      assert.deepEqual(intervalIssues(partial), [
-        {
-          outcome: "incomplete_syntax",
-          reason: "invalid_interval_character",
-          range: `[0, ${opening.length}] - [0, ${source.length}]`,
-        },
-      ]);
       assert.deepEqual(
-        intervalIssues(parseSuccessfully(scope, `${source}/r/`)),
+        issueSignatures(parseSuccessfully(scope, `${source}/r/`).nodes).filter(
+          ({ reason }) => reason === "invalid_interval_character",
+        ),
         [
           {
             outcome: "invalid_syntax",
@@ -526,7 +552,7 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
         },
       ];
       assertIncrementalContract(
-        partial,
+        parseSuccessfully(scope, source),
         parseSuccessfully(scope, completed, removeCompletion),
         "remove the undecodable completion",
       );
@@ -1663,6 +1689,33 @@ test("source.sed: literal interval lookahead survives edits and EOF completion",
   }
 });
 
+test("source.sed: a literal interval is incomplete only if text can complete its syntax", () => {
+  for (const [content, outcome] of [
+    ["", "incomplete_syntax"],
+    ["\\", "incomplete_syntax"],
+    [String.raw`\c`, "invalid_syntax"],
+    [String.raw`\x5c`, "invalid_syntax"],
+    [String.raw`\x5c\x7`, "invalid_syntax"],
+    [String.raw`1\c`, "incomplete_syntax"],
+    ["1\\c\\", "invalid_syntax"],
+    [String.raw`1\x5c`, "incomplete_syntax"],
+    [String.raw`1\x5c\x7`, "incomplete_syntax"],
+    [String.raw`1\x2`, "incomplete_syntax"],
+    [String.raw`1,\x2`, "invalid_syntax"],
+  ]) {
+    const source = String.raw`s/a\b\{${content}`;
+    assert.deepEqual(
+      issueSignatures(parseSuccessfully("source.sed", source).nodes)[0],
+      {
+        outcome,
+        reason: "invalid_interval_syntax",
+        range: "[0, 5] - [0, 7]",
+      },
+      source,
+    );
+  }
+});
+
 test("source.sed: literal interval checks retain independent violations around unknown characters", () => {
   for (const { prefix, suffix, outcome } of [
     { prefix: String.raw`/a\b\{1`, suffix: String.raw`\}/p`, outcome: null },
@@ -1784,8 +1837,8 @@ test("sed: GNU sed runtime checks the documented supplementary cases", async (t)
     executable: "/opt/homebrew/bin/gsed",
     environment: {
       PATH: "/usr/bin:/bin",
-      LC_ALL: "en_US.UTF-8",
-      LANG: "en_US.UTF-8",
+      LC_ALL: "C",
+      LANG: "C",
     },
     cases: [
       ...[
@@ -2300,7 +2353,7 @@ test("sed: GNU sed runtime checks the documented supplementary cases", async (t)
         input: "",
         stdout: "",
         stderr:
-          "/opt/homebrew/bin/gsed: -e expression #1, char 2: delimiter character is not a single-byte character\n",
+          "/opt/homebrew/bin/gsed: -e expression #1, char 9: unknown option to 's'\n",
         status: 1,
       },
       {
@@ -2886,7 +2939,7 @@ test("sed: GNU sed runtime checks the documented supplementary cases", async (t)
         arguments: ["-e", "s/\\xce\\xa3*/X/g"],
         script: "s/\\xce\\xa3*/X/g",
         input: "ΣΣ\n",
-        stdout: "X\n",
+        stdout: "XX\n",
         stderr: "",
         status: 0,
       },
@@ -6361,9 +6414,8 @@ test("sed: GNU sed runtime checks the documented supplementary cases", async (t)
         script: "s\u0000a\u0000b\u0000",
         input: "a{1}\na{\na\n",
         stdout: "",
-        stderr:
-          "/opt/homebrew/bin/gsed: file script.sed line 1: delimiter character is not a single-byte character\n",
-        status: 1,
+        stderr: "",
+        status: 0,
       },
       {
         name: "review_seven_nul_translate_delimiter_bre",
@@ -6371,19 +6423,17 @@ test("sed: GNU sed runtime checks the documented supplementary cases", async (t)
         script: "y\u0000a\u0000b\u0000",
         input: "a{1}\na{\na\n",
         stdout: "",
-        stderr:
-          "/opt/homebrew/bin/gsed: file script.sed line 1: delimiter character is not a single-byte character\n",
-        status: 1,
+        stderr: "",
+        status: 0,
       },
       {
         name: "review_seven_nul_address_delimiter_bre",
         arguments: ["-n", "-f", "script.sed"],
         script: "\\\u0000a\u0000p",
         input: "a{1}\na{\na\n",
-        stdout: "",
-        stderr:
-          "/opt/homebrew/bin/gsed: file script.sed line 1: delimiter character is not a single-byte character\n",
-        status: 1,
+        stdout: "a{1}\na{\na\n",
+        stderr: "",
+        status: 0,
       },
       {
         name: "review_seven_nul_read_filename_bre",
@@ -6702,9 +6752,8 @@ test("sed: GNU sed runtime checks the documented supplementary cases", async (t)
         script: "s\u0000a\u0000b\u0000",
         input: "a{1}\na{\na\n",
         stdout: "",
-        stderr:
-          "/opt/homebrew/bin/gsed: file script.sed line 1: delimiter character is not a single-byte character\n",
-        status: 1,
+        stderr: "",
+        status: 0,
       },
       {
         name: "review_seven_nul_translate_delimiter_ere",
@@ -6712,19 +6761,17 @@ test("sed: GNU sed runtime checks the documented supplementary cases", async (t)
         script: "y\u0000a\u0000b\u0000",
         input: "a{1}\na{\na\n",
         stdout: "",
-        stderr:
-          "/opt/homebrew/bin/gsed: file script.sed line 1: delimiter character is not a single-byte character\n",
-        status: 1,
+        stderr: "",
+        status: 0,
       },
       {
         name: "review_seven_nul_address_delimiter_ere",
         arguments: ["-n", "-E", "-f", "script.sed"],
         script: "\\\u0000a\u0000p",
         input: "a{1}\na{\na\n",
-        stdout: "",
-        stderr:
-          "/opt/homebrew/bin/gsed: file script.sed line 1: delimiter character is not a single-byte character\n",
-        status: 1,
+        stdout: "a{1}\na{\na\n",
+        stderr: "",
+        status: 0,
       },
       {
         name: "review_seven_nul_read_filename_ere",

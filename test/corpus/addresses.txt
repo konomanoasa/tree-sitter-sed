@@ -1793,7 +1793,8 @@ Control delimiter escape in address
 0:0 - 0:7         address: address_clause
 0:0 - 0:7           address
 0:0 - 0:7             regex_address
-0:0 - 0:2               opening: delimiter `\\c`
+0:0 - 0:1               delimiter `\\`
+0:1 - 0:2               opening: delimiter `c`
 0:2 - 0:6               regular_expression
 0:2 - 0:6                 body: alternation
 0:2 - 0:6                   regex_branch
@@ -1820,7 +1821,8 @@ Backslash address delimiter
 0:0 - 0:4         address: address_clause
 0:0 - 0:4           address
 0:0 - 0:4             regex_address
-0:0 - 0:2               opening: delimiter `\\\\`
+0:0 - 0:1               delimiter `\\`
+0:1 - 0:2               opening: delimiter `\\`
 0:2 - 0:3               regular_expression
 0:2 - 0:3                 body: alternation
 0:2 - 0:3                   regex_branch
@@ -1866,7 +1868,7 @@ Missing or invalid address delimiter "Σ"
 0:0 - 0:3         address: address_clause
 0:0 - 0:3           address
 0:0 - 0:3             regex_address
-0:0 - 0:1               opening: delimiter `\\`
+0:0 - 0:1               delimiter `\\`
 0:1 - 0:3               issue: syntax_issue
 0:1 - 0:3                 invalid_syntax
 0:1 - 0:3                   invalid_delimiter `Σ`
@@ -1888,7 +1890,7 @@ Missing or invalid address delimiter ""
 0:0 - 0:1         address: address_clause
 0:0 - 0:1           address
 0:0 - 0:1             regex_address
-0:0 - 0:1               opening: delimiter `\\`
+0:0 - 0:1               delimiter `\\`
 0:1 - 0:1               issue: syntax_issue
 0:1 - 0:1                 incomplete_syntax
 0:1 - 0:1                   missing_opening_delimiter
@@ -1912,7 +1914,7 @@ p
 0:0 - 0:1         address: address_clause
 0:0 - 0:1           address
 0:0 - 0:1             regex_address
-0:0 - 0:1               opening: delimiter `\\`
+0:0 - 0:1               delimiter `\\`
 0:1 - 0:1               issue: syntax_issue
 0:1 - 0:1                 invalid_syntax
 0:1 - 0:1                   missing_opening_delimiter
@@ -1931,18 +1933,23 @@ NUL address delimiter
 :language(sed_ere)
 :cst
 ==================
-\ p
+\ a Ip
 ---
 
-0:0 - 0:3   script
-0:0 - 0:3     command_list
-0:0 - 0:3       command
-0:0 - 0:2         address: address_clause
-0:0 - 0:2           address
-0:0 - 0:2             regex_address
-0:0 - 0:1               opening: delimiter `\\`
-0:1 - 0:2               issue: syntax_issue
-0:1 - 0:2                 invalid_syntax
-0:1 - 0:2                   invalid_delimiter `\0`
-0:2 - 0:3         simple_command
-0:2 - 0:3           name: command_name `p`
+0:0 - 0:6   script
+0:0 - 0:6     command_list
+0:0 - 0:6       command
+0:0 - 0:5         address: address_clause
+0:0 - 0:5           address
+0:0 - 0:5             regex_address
+0:0 - 0:1               delimiter `\\`
+0:1 - 0:2               opening: delimiter `\0`
+0:2 - 0:3               regular_expression
+0:2 - 0:3                 body: alternation
+0:2 - 0:3                   regex_branch
+0:2 - 0:3                     regex_character
+0:2 - 0:3                       literal `a`
+0:3 - 0:4               closing: delimiter `\0`
+0:4 - 0:5               address_modifier `I`
+0:5 - 0:6         simple_command
+0:5 - 0:6           name: command_name `p`

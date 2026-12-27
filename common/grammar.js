@@ -32,6 +32,9 @@ const tokens = [
   "comment_tail",
   "comment_end",
   "operand_end",
+  "address_start",
+  "single_address_start",
+  "forbidden_address_start",
   "number",
   "zero_number",
   "pending_zero",
@@ -41,7 +44,7 @@ const tokens = [
   "interrupted_range",
   "address_modifier",
   "regex_start",
-  "invalid_address_prefix",
+  "address_prefix",
   "pattern_start",
   "translation_start",
   "invalid_delimiter",
@@ -78,7 +81,9 @@ const tokens = [
   "word",
   "empty_operand",
   "incomplete_escape",
+  "incomplete_escape_encoded",
   "invalid_escape",
+  "invalid_escape_encoded",
   "invalid_control_escape",
   "incomplete_control_escape",
   "invalid_encoding",
@@ -89,220 +94,188 @@ const tokens = [
   "escape_argument",
 ];
 
-const issue = ($, id, outcome = "invalid") =>
-  field("issue", alias($[`_${outcome}_${id}_issue`], $.syntax_issue));
-const invalidOrIncomplete = ($, id) =>
-  choice(issue($, id), issue($, id, "incomplete"));
+const issue = ($, id, outcome) => {
+  const { reason, ...outcomes } = issueDefinitions[id];
+  return choice(
+    ...(outcome ? [outcome] : Object.keys(outcomes)).map((outcome) =>
+      field("issue", alias($[`_${outcome}_${id}_issue`], $.syntax_issue)),
+    ),
+  );
+};
 const leaf = ($, token, name) =>
   alias(
     $[name === "character_escape" ? `${token}_spelling` : `_${token}`],
     $[name],
   );
 
-const escapeSpelling = ($, start) =>
-  choice(
-    start,
-    seq(
-      alias(start, $.escape_introducer),
-      repeat1(field("argument", alias($._escape_argument, $.escape_argument))),
-    ),
+const escapeWithArguments = ($, start) =>
+  seq(
+    alias(start, $.escape_introducer),
+    repeat1(field("argument", alias($._escape_argument, $.escape_argument))),
   );
-
-const escapeRules = Object.fromEntries(
-  tokens
-    .filter(
-      (name) =>
-        name.endsWith("_encoded") ||
-        name.endsWith("character_escape") ||
-        name.endsWith("_control_escape") ||
-        name === "utf8_start" ||
-        name === "utf8_continuation",
-    )
-    .map((name) => [
+const escapeSpellings = (names, spelling) =>
+  Object.fromEntries(
+    names.map((name) => [
       `${name}_spelling`,
-      ($) => escapeSpelling($, $[`_${name}`]),
+      ($) => spelling($, $[`_${name}`]),
     ]),
-);
+  );
+// The escapes that may have no argument.
+const bareEscapes = [
+  "regex_character_escape",
+  "bracket_character_escape",
+  "character_escape",
+  "term_text_encoded",
+  "invalid_interval_character_encoded",
+  "incomplete_interval_character_encoded",
+  "invalid_escape_encoded",
+  "incomplete_escape_encoded",
+  "invalid_control_escape",
+  "incomplete_control_escape",
+];
+const escapeRules = {
+  ...escapeSpellings(bareEscapes, ($, start) =>
+    choice(start, escapeWithArguments($, start)),
+  ),
+  ...escapeSpellings(
+    tokens.filter(
+      (name) => /_encoded$|^utf8_/.test(name) && !bareEscapes.includes(name),
+    ),
+    escapeWithArguments,
+  ),
+};
 const quotedSymbol = ($, name, type) =>
   choice(leaf($, name, type), leaf($, `${name}_encoded`, "character_escape"));
 const symbol = ($, name, type) =>
   choice(quotedSymbol($, name, type), leaf($, `${name}_escaped`, "escape"));
 
-const issueDefinitions = [
-  [
-    "invalid_interval_syntax",
-    "invalid",
-    ($) => quotedSymbol($, "invalid_interval_syntax", "escape"),
-  ],
-  [
-    "invalid_interval_syntax",
-    "incomplete",
-    ($) => quotedSymbol($, "incomplete_interval_syntax", "escape"),
-  ],
-  [
-    "empty_filename",
-    "invalid",
-    ($) => leaf($, "empty_operand", "filename_text"),
-  ],
-  [
-    "invalid_control_escape",
-    "invalid",
-    ($) => leaf($, "invalid_control_escape", "character_escape"),
-  ],
-  [
-    "invalid_control_escape",
-    "incomplete",
-    ($) => leaf($, "incomplete_control_escape", "character_escape"),
-  ],
-  [
-    "invalid_relative_address",
-    "invalid",
-    ($) => field("count", leaf($, "number", "number")),
-  ],
-  ["empty_label", "invalid", ($) => leaf($, "empty_operand", "label_text")],
-  [
-    "first_address_gap",
-    "invalid",
-    ($) => $._first_address_gap,
-    "missing_address",
-  ],
-  ["invalid_zero_address", "invalid", ($) => leaf($, "invalid_zero", "number")],
-  [
-    "misplaced_zero_address",
-    "invalid",
-    ($) => leaf($, "zero_number", "number"),
-    "invalid_zero_address",
-  ],
-  [
-    "invalid_zero_address",
-    "incomplete",
-    ($) => leaf($, "pending_zero", "number"),
-  ],
-  ["excess_range", "invalid", ($) => $._address_tail, "excess_address"],
-  [
-    "forbidden_address",
-    "invalid",
-    ($) => field("address", $.address_clause),
-    "excess_address",
-  ],
-  ["unknown_substitution_flag", "invalid", ($) => $._unknown_flag],
-  ["unknown_substitution_flag", "incomplete", ($) => $._pending_flag],
+const issueDefinitions = {
+  invalid_encoding: { invalid: ($) => $._invalid_encoding },
+  unexpected_command_text: { invalid: ($) => $._unexpected_command_text },
+  unknown_command: {
+    invalid: ($) => choice($._unknown_command, $._scanned_command),
+  },
+  missing_command_separator: { invalid: ($) => $._missing_separator },
   // Preserve the literal child.
-  ["unmatched_closing_brace", "invalid", () => alias("}", "}")],
-  ["duplicate_negation", "invalid", () => "!"],
-  [
-    "unknown_command",
-    "invalid",
-    ($) => choice($._unknown_command, $._scanned_command),
-  ],
-  ["missing_command_separator", "invalid", ($) => $._missing_separator],
-  ["invalid_delimiter", "invalid", ($) => $._invalid_delimiter],
-  [
-    "invalid_interval_character",
-    "invalid",
-    ($) =>
+  unmatched_closing_brace: { invalid: () => alias("}", "}") },
+  duplicate_negation: { invalid: () => "!" },
+  missing_address: {
+    invalid: ($) => $._address_gap,
+    incomplete: ($) => $._end_of_input,
+  },
+  first_address_gap: {
+    reason: "missing_address",
+    invalid: ($) => $._first_address_gap,
+  },
+  excess_range: { reason: "excess_address", invalid: ($) => $._address_tail },
+  forbidden_address: {
+    reason: "excess_address",
+    invalid: ($) =>
+      field("address", alias($.forbidden_address_clause, $.address_clause)),
+  },
+  invalid_relative_address: {
+    invalid: ($) => field("count", leaf($, "number", "number")),
+  },
+  invalid_zero_address: {
+    invalid: ($) => leaf($, "invalid_zero", "number"),
+    incomplete: ($) => leaf($, "pending_zero", "number"),
+  },
+  empty_label: { invalid: ($) => leaf($, "empty_operand", "label_text") },
+  empty_filename: { invalid: ($) => leaf($, "empty_operand", "filename_text") },
+  unknown_substitution_flag: {
+    invalid: ($) => $._unknown_flag,
+    incomplete: ($) => $._pending_flag,
+  },
+  invalid_delimiter: { invalid: ($) => $._invalid_delimiter },
+  unterminated_regex: {
+    invalid: ($) => $._unterminated_regex_line,
+    incomplete: ($) => $._unterminated_regex_eof,
+  },
+  ...Object.fromEntries(
+    [
+      "missing_command",
+      "missing_operand",
+      "missing_closing_delimiter",
+      "missing_opening_delimiter",
+      "missing_bracket_element",
+      "missing_interval_count",
+      "unterminated_operand",
+    ].map((id) => [
+      id,
+      { invalid: ($) => $._boundary, incomplete: ($) => $._end_of_input },
+    ]),
+  ),
+  invalid_control_escape: {
+    invalid: ($) => leaf($, "invalid_control_escape", "character_escape"),
+    incomplete: ($) => leaf($, "incomplete_control_escape", "character_escape"),
+  },
+  missing_escape_character: {
+    invalid: ($) =>
+      choice(
+        $._invalid_escape,
+        leaf($, "invalid_escape_encoded", "character_escape"),
+      ),
+    incomplete: ($) =>
+      choice(
+        $._incomplete_escape,
+        leaf($, "incomplete_escape_encoded", "character_escape"),
+      ),
+  },
+  invalid_regex_operator: {
+    invalid: ($) => symbol($, "invalid_regex_operator", "regex_operator"),
+    incomplete: ($) =>
+      leaf($, "incomplete_regex_operator_encoded", "character_escape"),
+  },
+  orphan_interval: {
+    reason: "invalid_regex_operator",
+    invalid: ($) => symbol($, "orphan_interval_open", "interval_open"),
+  },
+  unmatched_group_close: {
+    invalid: ($) => symbol($, "unmatched_group_close", "group_close"),
+    incomplete: ($) =>
+      leaf($, "incomplete_group_close_encoded", "character_escape"),
+  },
+  invalid_interval_syntax: {
+    invalid: ($) => quotedSymbol($, "invalid_interval_syntax", "escape"),
+    incomplete: ($) => quotedSymbol($, "incomplete_interval_syntax", "escape"),
+  },
+  invalid_interval_character: {
+    invalid: ($) =>
       prec.right(repeat1(symbol($, "invalid_interval_character", "literal"))),
-  ],
-  [
-    "invalid_interval_character",
-    "incomplete",
-    ($) =>
+    incomplete: ($) =>
       choice(
         leaf($, "incomplete_interval_character_encoded", "character_escape"),
         leaf($, "incomplete_interval_character_escaped", "escape"),
       ),
-  ],
-  [
-    "invalid_regex_operator",
-    "invalid",
-    ($) => symbol($, "invalid_regex_operator", "regex_operator"),
-  ],
-  [
-    "invalid_regex_operator",
-    "incomplete",
-    ($) => leaf($, "incomplete_regex_operator_encoded", "character_escape"),
-  ],
-  [
-    "unmatched_group_close",
-    "invalid",
-    ($) => symbol($, "unmatched_group_close", "group_close"),
-  ],
-  [
-    "unmatched_group_close",
-    "incomplete",
-    ($) => leaf($, "incomplete_group_close_encoded", "character_escape"),
-  ],
-  [
-    "orphan_interval",
-    "invalid",
-    ($) => symbol($, "orphan_interval_open", "interval_open"),
-    "invalid_regex_operator",
-  ],
-  ["invalid_encoding", "invalid", ($) => $._invalid_encoding],
-  ["unexpected_command_text", "invalid", ($) => $._unexpected_command_text],
-  [
-    "misplaced_character_class",
-    "invalid",
-    ($) =>
+  },
+  misplaced_character_class: {
+    invalid: ($) =>
       seq(
         symbol($, "misplaced_class_start", "compound_marker"),
         $.class_name,
         symbol($, "term_close_marker", "compound_marker"),
       ),
-  ],
-  ...["invalid", "incomplete"].map((outcome) => [
-    "invalid_range_endpoint",
-    outcome,
-    ($) => choice($.character_class, $.equivalence_class),
-  ]),
-  [
-    "invalid_range_operator",
-    "invalid",
-    ($) => symbol($, "invalid_range_operator", "range_operator"),
-  ],
-  [
-    "invalid_range_operator",
-    "incomplete",
-    ($) => symbol($, "incomplete_range_operator", "range_operator"),
-  ],
-  [
-    "missing_escape_character",
-    "incomplete",
-    ($) => escapeSpelling($, $._incomplete_escape),
-  ],
-  [
-    "missing_escape_character",
-    "invalid",
-    ($) => escapeSpelling($, $._invalid_escape),
-  ],
-  ["unterminated_regex", "incomplete", ($) => $._unterminated_regex_eof],
-  ["unterminated_regex", "invalid", ($) => $._unterminated_regex_line],
-  ["missing_address", "incomplete", ($) => $._end_of_input],
-  ["missing_address", "invalid", ($) => $._address_gap],
-  ...[
-    "missing_command",
-    "missing_operand",
-    "missing_closing_delimiter",
-    "missing_opening_delimiter",
-    "missing_bracket_element",
-    "missing_interval_count",
-    "unterminated_operand",
-  ].flatMap((reason) => [
-    [reason, "incomplete", ($) => $._end_of_input],
-    [reason, "invalid", ($) => $._boundary],
-  ]),
-];
-
-function defineIssueRules(definitions) {
-  const rules = {};
-  for (const [id, outcome, rule, reason = id] of definitions) {
+  },
+  invalid_range_endpoint: {
+    invalid: ($) => choice($.character_class, $.equivalence_class),
+    incomplete: ($) => choice($.character_class, $.equivalence_class),
+  },
+  invalid_range_operator: {
+    invalid: ($) => symbol($, "invalid_range_operator", "range_operator"),
+    incomplete: ($) => symbol($, "incomplete_range_operator", "range_operator"),
+  },
+};
+const issueRules = {};
+for (const [id, definition] of Object.entries(issueDefinitions)) {
+  const { reason = id, ...outcomes } = definition;
+  for (const [outcome, rule] of Object.entries(outcomes)) {
     const name = `${outcome}_${id}`;
-    rules[`${name}_reason`] = rule;
-    rules[`_${name}_outcome`] = ($) => alias($[`${name}_reason`], $[reason]);
-    rules[`_${name}_issue`] = ($) =>
+    issueRules[`${name}_reason`] = rule;
+    issueRules[`_${name}_outcome`] = ($) =>
+      alias($[`${name}_reason`], $[reason]);
+    issueRules[`_${name}_issue`] = ($) =>
       alias($[`_${name}_outcome`], $[`${outcome}_syntax`]);
   }
-  return rules;
 }
 
 const verb = ($, ...spellings) =>
@@ -324,36 +297,39 @@ const addressOrNegation = ($, address) =>
     seq(address, optional(field("negation", $.negation))),
     field("negation", $.negation),
   );
+const addressForms = ($) =>
+  choice($.line_address, $.last_line_address, $.regex_address);
 const excess = ($) => repeat(issue($, "excess_range"));
+const firstAddress = ($) =>
+  choice(
+    $.address,
+    alias($.first_relative_address, $.relative_address),
+    issue($, "first_address_gap"),
+  );
+const addresses = ($) =>
+  seq(
+    choice(firstAddress($), alias($._zero_address, $.address)),
+    optional(seq($._address_tail, excess($))),
+  );
 const step = ($, number) =>
   optional(
     seq(alias("~", $.address_operator), optional(field("step", number))),
   );
 const relative = ($, count) =>
   prec.right(seq(alias(choice("+", "~"), $.address_operator), optional(count)));
-const addressForms = ($) =>
-  choice($.line_address, $.last_line_address, $.regex_address);
 const closingDelimiter = ($, token, reason) =>
-  choice(leaf($, token, "delimiter"), invalidOrIncomplete($, reason));
+  choice(leaf($, token, "delimiter"), issue($, reason));
 const close = ($, name, type) =>
-  choice(
-    symbol($, name, type),
-    invalidOrIncomplete($, "missing_closing_delimiter"),
-  );
+  choice(symbol($, name, type), issue($, "missing_closing_delimiter"));
 const compoundClose = ($, type) =>
   choice(
     seq(
       symbol($, "term_close_marker", "compound_marker"),
       close($, "term_close", type),
     ),
-    invalidOrIncomplete($, "missing_closing_delimiter"),
+    issue($, "missing_closing_delimiter"),
   );
-const fileOperand = ($) =>
-  choice($.filename, invalidOrIncomplete($, "missing_operand"));
-const fileCommand = ($, ...spellings) =>
-  seq(verb($, ...spellings), field("file", fileOperand($)));
-const argumentCommand = ($, ...spellings) =>
-  seq(verb($, ...spellings), optional(field("argument", $.number)));
+const fileOperand = ($) => choice($.filename, issue($, "missing_operand"));
 const opaqueText = ($, token, name) =>
   choice(leaf($, token, name), issue($, "invalid_encoding"));
 const word = ($, name) =>
@@ -377,13 +353,13 @@ const textOperand = ($, body) =>
     $._operand_end,
   );
 const openingDelimiterRecovery = ($) => [
-  invalidOrIncomplete($, "missing_opening_delimiter"),
+  issue($, "missing_opening_delimiter"),
   issue($, "invalid_delimiter"),
   $._decode_boundary,
 ];
 const escapeIssues = ($) => [
-  invalidOrIncomplete($, "invalid_control_escape"),
-  invalidOrIncomplete($, "missing_escape_character"),
+  issue($, "invalid_control_escape"),
+  issue($, "missing_escape_character"),
   issue($, "invalid_encoding"),
 ];
 const rangeEndpoint = ($, name, outcome) => [
@@ -401,17 +377,21 @@ const characterForms = ($, prefix) => [
   ),
 ];
 const termPayload = ($, name) =>
-  repeat1(choice(symbol($, "term_text", name), ...escapeIssues($)));
+  repeat1(
+    choice(
+      alias($.term_text_run, $[name]),
+      leaf($, "term_text_escaped", "escape"),
+      leaf($, "term_text_encoded", "character_escape"),
+      ...escapeIssues($),
+    ),
+  );
 const compoundTerm = ($, opening, closing, name, content) =>
   seq(
     symbol($, opening, opening),
     symbol($, "term_open_marker", "compound_marker"),
     field(
       name,
-      choice(
-        seq($._nonempty, content),
-        invalidOrIncomplete($, "missing_bracket_element"),
-      ),
+      choice(seq($._nonempty, content), issue($, "missing_bracket_element")),
     ),
     compoundClose($, closing),
   );
@@ -423,10 +403,6 @@ export default function defineGrammar(name) {
       [$._interval_body],
       [$.command_list],
       [$._last_commands],
-      [$.zero_line_address, $.invalid_misplaced_zero_address_reason],
-      [$.command, $.invalid_forbidden_address_reason],
-      [$.address_clause, $.single_address_clause],
-      [$.address_clause, $.invalid_excess_range_reason],
     ],
     externals: ($) => tokens.map((token) => $[`_${token}`]),
 
@@ -457,28 +433,16 @@ export default function defineGrammar(name) {
       // Reuse commands across the first issue.
       _last_commands: ($) => $._commands,
       command_separator: ($) => $._separator,
-      command: ($) => {
-        const negation = optional(field("negation", $.negation));
-        return choice(
+      command: ($) =>
+        choice(
           seq(
             optional(field("address", $.address_clause)),
-            negation,
+            optional(field("negation", $.negation)),
             choice($._function, alias($.incomplete_block, $.block)),
           ),
           seq(
-            optional(
-              field(
-                "address",
-                alias($.single_address_clause, $.address_clause),
-              ),
-            ),
-            negation,
-            alias($.quit_command, $.numeric_command),
-            $._command_ending,
-          ),
-          seq(
             optional(issue($, "forbidden_address")),
-            negation,
+            optional(field("negation", $.negation)),
             $.label_command,
           ),
           prec.dynamic(
@@ -486,19 +450,13 @@ export default function defineGrammar(name) {
             seq(addressOrNegation($, issue($, "forbidden_address")), $.comment),
           ),
           seq(
-            field("address", alias($._read_zero_clause, $.address_clause)),
-            alias($.read_command, $.file_command),
-            $._command_ending,
-          ),
-          seq(
             addressOrNegation($, field("address", $.address_clause)),
             choice(
-              seq(invalidOrIncomplete($, "missing_command"), $._command_ending),
+              seq(issue($, "missing_command"), $._command_ending),
               $._command_recovery,
             ),
           ),
-        );
-      },
+        ),
       _command_ending: ($) =>
         choice(
           $._command_recovery,
@@ -519,28 +477,11 @@ export default function defineGrammar(name) {
         ),
       address_clause: ($) =>
         choice(
-          seq($._first_address, optional(seq($._address_tail, excess($)))),
-          seq(issue($, "first_address_gap"), $._address_tail, excess($)),
-          seq(
-            alias($._zero_address, $.address),
-            alias(",", $.address_separator),
-            alias($._regex_only_address, $.address),
-            excess($),
-          ),
+          seq($._address_start, addresses($)),
+          seq($._single_address_start, firstAddress($), excess($)),
         ),
-      single_address_clause: ($) =>
-        choice(
-          seq(
-            choice(
-              $._first_address,
-              alias($._misplaced_zero_address, $.address),
-            ),
-            excess($),
-          ),
-          seq(issue($, "first_address_gap"), repeat1(issue($, "excess_range"))),
-        ),
-      _first_address: ($) =>
-        choice($.address, alias($.first_relative_address, $.relative_address)),
+      forbidden_address_clause: ($) =>
+        seq($._forbidden_address_start, addresses($)),
       first_relative_address: ($) =>
         relative(
           $,
@@ -548,14 +489,6 @@ export default function defineGrammar(name) {
             field("count", leaf($, "zero_number", "number")),
             issue($, "invalid_relative_address"),
           ),
-        ),
-      _read_zero_clause: ($) => alias($._zero_address, $.address),
-      _misplaced_zero_address: ($) =>
-        alias($.misplaced_zero_line_address, $.line_address),
-      misplaced_zero_line_address: ($) =>
-        seq(
-          issue($, "misplaced_zero_address"),
-          step($, leaf($, "zero_number", "number")),
         ),
       _address_tail: ($) =>
         choice(
@@ -565,13 +498,13 @@ export default function defineGrammar(name) {
             choice(
               alias($._range_end_address, $.address),
               $.relative_address,
-              invalidOrIncomplete($, "missing_address"),
+              issue($, "missing_address"),
             ),
           ),
         ),
       address: addressForms,
+      // Changed ranges omit an address that becomes a range end under one symbol.
       _range_end_address: addressForms,
-      _regex_only_address: ($) => $.regex_address,
       _zero_address: ($) => alias($.zero_line_address, $.line_address),
       zero_line_address: ($) =>
         seq(
@@ -582,7 +515,7 @@ export default function defineGrammar(name) {
         choice(
           seq(field("first", leaf($, "number", "number")), step($, $.number)),
           seq(
-            invalidOrIncomplete($, "invalid_zero_address"),
+            issue($, "invalid_zero_address"),
             step($, leaf($, "zero_number", "number")),
           ),
         ),
@@ -590,24 +523,24 @@ export default function defineGrammar(name) {
       relative_address: ($) => relative($, field("count", $.number)),
       number: ($) => choice($._number, $._zero_number),
       negation: ($) => seq("!", repeat(issue($, "duplicate_negation"))),
-      regex_address: ($) => {
-        const closing = field(
-          "closing",
-          closingDelimiter($, "regex_end", "unterminated_regex"),
-        );
-        return choice(
+      regex_address: ($) =>
+        choice(
+          $._delimited_regex,
           seq(
-            field("opening", leaf($, "invalid_address_prefix", "delimiter")),
-            choice(...openingDelimiterRecovery($)),
+            leaf($, "address_prefix", "delimiter"),
+            choice($._delimited_regex, ...openingDelimiterRecovery($)),
           ),
-          seq(
-            field("opening", leaf($, "regex_start", "delimiter")),
-            optional($.regular_expression),
-            closing,
-            repeat($.address_modifier),
+        ),
+      _delimited_regex: ($) =>
+        seq(
+          field("opening", leaf($, "regex_start", "delimiter")),
+          optional($.regular_expression),
+          field(
+            "closing",
+            closingDelimiter($, "regex_end", "unterminated_regex"),
           ),
-        );
-      },
+          repeat($.address_modifier),
+        ),
       address_modifier: ($) => $._address_modifier,
       _function: ($) =>
         choice(
@@ -646,8 +579,8 @@ export default function defineGrammar(name) {
           "F",
           "z",
         ),
-      numeric_command: ($) => argumentCommand($, "l"),
-      quit_command: ($) => argumentCommand($, "q", "Q"),
+      numeric_command: ($) =>
+        seq(verb($, "l", "q", "Q"), optional(field("argument", $.number))),
       version_command: ($) =>
         prec.right(seq(verb($, "v"), optional(field("version", $.version)))),
       version: ($) => word($, "version_text"),
@@ -677,12 +610,12 @@ export default function defineGrammar(name) {
             "label",
             choice(
               alias($.required_label, $.label),
-              invalidOrIncomplete($, "missing_operand"),
+              issue($, "missing_operand"),
             ),
           ),
         ),
-      file_command: ($) => fileCommand($, "r", "R", "w", "W"),
-      read_command: ($) => fileCommand($, "r"),
+      file_command: ($) =>
+        seq(verb($, "r", "R", "w", "W"), field("file", fileOperand($))),
       label: ($) => word($, "label_text"),
       required_label: ($) =>
         requiredOpaque($, "word", "label_text", "empty_label"),
@@ -740,7 +673,7 @@ export default function defineGrammar(name) {
                 choice(
                   leaf($, "substitution_flag", "flag"),
                   leaf($, "number", "number"),
-                  invalidOrIncomplete($, "unknown_substitution_flag"),
+                  issue($, "unknown_substitution_flag"),
                   issue($, "invalid_encoding"),
                 ),
               ),
@@ -848,13 +781,13 @@ export default function defineGrammar(name) {
         ),
       _regex_issue: ($) =>
         choice(
-          invalidOrIncomplete($, "invalid_regex_operator"),
-          invalidOrIncomplete($, "unmatched_group_close"),
+          issue($, "invalid_regex_operator"),
+          issue($, "unmatched_group_close"),
           ...escapeIssues($),
         ),
       regex_character: ($) =>
         choice(
-          invalidOrIncomplete($, "invalid_interval_syntax"),
+          issue($, "invalid_interval_syntax"),
           ...characterForms($, "regex"),
         ),
       wildcard: ($) => symbol($, "regex_dot", "regex_operator"),
@@ -886,7 +819,7 @@ export default function defineGrammar(name) {
         seq(issue($, "orphan_interval"), $._interval_body),
       _interval_issue: ($) =>
         choice(
-          invalidOrIncomplete($, "invalid_interval_character"),
+          issue($, "invalid_interval_character"),
           ...escapeIssues($),
           seq(
             choice(
@@ -900,7 +833,7 @@ export default function defineGrammar(name) {
         const counts = (name) =>
           repeat(choice(field(name, $.interval_count), $._interval_issue));
         return seq(
-          choice($._nonempty, invalidOrIncomplete($, "missing_interval_count")),
+          choice($._nonempty, issue($, "missing_interval_count")),
           choice(
             counts("count"),
             seq(
@@ -919,7 +852,7 @@ export default function defineGrammar(name) {
           choice(
             splitByIssues($._bracket_run, $._bracket_items),
             issue($, "misplaced_character_class"),
-            invalidOrIncomplete($, "missing_bracket_element"),
+            issue($, "missing_bracket_element"),
           ),
           field("closing", close($, "bracket_close", "bracket_close")),
         ),
@@ -958,7 +891,7 @@ export default function defineGrammar(name) {
                     "operator",
                     symbol($, "range_continuation", "range_operator"),
                   ),
-                  invalidOrIncomplete($, "invalid_range_operator"),
+                  issue($, "invalid_range_operator"),
                 ),
                 $._range_end,
               ),
@@ -969,6 +902,7 @@ export default function defineGrammar(name) {
       _pending_range_start: ($) =>
         choice(...rangeEndpoint($, "start", "incomplete")),
       _range_end: ($) => choice(...rangeEndpoint($, "end", "invalid")),
+      term_text_run: ($) => prec.right(repeat1($._term_text)),
       class_name: ($) => termPayload($, "class_name_text"),
       collating_element: ($) => termPayload($, "collating_text"),
       character_class: ($) =>
@@ -990,7 +924,7 @@ export default function defineGrammar(name) {
           $.collating_element,
         ),
       _unknown_command: () => /[^ \t\n;{}abcdDeFgGhHilnNpPqQrRstTvwWxyz=:]/,
-      ...defineIssueRules(issueDefinitions),
+      ...issueRules,
     },
   });
 }

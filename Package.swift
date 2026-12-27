@@ -19,7 +19,7 @@ let package = Package(
         "src/parser.c", "src/scanner.c",
         "sed_ere/src/parser.c", "sed_ere/src/scanner.c",
       ],
-      resources: [.copy("queries")],
+      resources: [.copy("bindings/swift/queries")],
       publicHeadersPath: "bindings/swift",
       cSettings: [.headerSearchPath("src")]
     ),

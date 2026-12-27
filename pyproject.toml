@@ -28,16 +28,19 @@ build-backend = "setuptools.build_meta"
 include-package-data = false
 packages = [
     "tree_sitter_sed",
-    "tree_sitter_sed.queries",
+    "tree_sitter_sed.queries.sed",
+    "tree_sitter_sed.queries.sed_ere",
 ]
 
 [tool.setuptools.package-dir]
 tree_sitter_sed = "bindings/python"
-"tree_sitter_sed.queries" = "queries"
+"tree_sitter_sed.queries.sed" = "queries"
+"tree_sitter_sed.queries.sed_ere" = "sed_ere/queries"
 
 [tool.setuptools.package-data]
 tree_sitter_sed = ["*.pyi", "py.typed"]
-"tree_sitter_sed.queries" = ["*.scm"]
+"tree_sitter_sed.queries.sed" = ["*.scm"]
+"tree_sitter_sed.queries.sed_ere" = ["*.scm"]
 
 [tool.poe]
 executor.type = "simple"
@@ -71,6 +74,7 @@ cache-keys = [
     { file = "common/*.h" },
     { file = "pyproject.toml" },
     { file = "queries/*.scm" },
+    { file = "sed_ere/queries/*.scm" },
     { file = "sed_ere/src/*.c" },
     { file = "sed_ere/src/tree_sitter/*.h" },
     { file = "setup.py" },

@@ -598,7 +598,8 @@ Bracket control escape at EOF
 0:1 - 0:2                       opening: bracket_open `[`
 0:2 - 0:4                       issue: syntax_issue
 0:2 - 0:4                         incomplete_syntax
-0:2 - 0:4                           missing_escape_character `\\c`
+0:2 - 0:4                           missing_escape_character
+0:2 - 0:4                             character_escape `\\c`
 0:4 - 0:4                       issue: syntax_issue
 0:4 - 0:4                         incomplete_syntax
 0:4 - 0:4                           missing_closing_delimiter
@@ -632,7 +633,8 @@ s/[\c
 0:2 - 0:3                   opening: bracket_open `[`
 0:3 - 0:5                   issue: syntax_issue
 0:3 - 0:5                     invalid_syntax
-0:3 - 0:5                       missing_escape_character `\\c`
+0:3 - 0:5                       missing_escape_character
+0:3 - 0:5                         character_escape `\\c`
 0:5 - 0:5                   issue: syntax_issue
 0:5 - 0:5                     invalid_syntax
 0:5 - 0:5                       missing_closing_delimiter
@@ -1775,7 +1777,8 @@ Class before two hyphens cannot become independent through an EOF control escape
 0:12 - 0:13                           literal `-`
 0:13 - 0:15                       issue: syntax_issue
 0:13 - 0:15                         incomplete_syntax
-0:13 - 0:15                           missing_escape_character `\\c`
+0:13 - 0:15                           missing_escape_character
+0:13 - 0:15                             character_escape `\\c`
 0:15 - 0:15                       issue: syntax_issue
 0:15 - 0:15                         incomplete_syntax
 0:15 - 0:15                           missing_closing_delimiter
@@ -2515,9 +2518,7 @@ s/[[=a=[]/]/x/
 0:3  - 0:4                      equivalence_open `[`
 0:4  - 0:5                      compound_marker `=`
 0:5  - 0:11                     element: collating_element
-0:5  - 0:6                        collating_text `a`
-0:6  - 0:7                        collating_text `=`
-0:7  - 0:11                       collating_text `[]/]`
+0:5  - 0:11                       collating_text `a=[]/]`
 0:11 - 0:11                     issue: syntax_issue
 0:11 - 0:11                       invalid_syntax
 0:11 - 0:11                         missing_closing_delimiter
@@ -3050,7 +3051,8 @@ Character class escape at EOF "a\\c"
 0:4 - 0:5                           class_name_text `a`
 0:5 - 0:7                           issue: syntax_issue
 0:5 - 0:7                             incomplete_syntax
-0:5 - 0:7                               missing_escape_character `\\c`
+0:5 - 0:7                               missing_escape_character
+0:5 - 0:7                                 character_escape `\\c`
 0:7 - 0:7                         issue: syntax_issue
 0:7 - 0:7                           incomplete_syntax
 0:7 - 0:7                             missing_closing_delimiter
@@ -3089,8 +3091,7 @@ Character class escape at EOF "a\\"
 0:2 - 0:3                         class_open `[`
 0:3 - 0:4                         compound_marker `:`
 0:4 - 0:6                         name: class_name
-0:4 - 0:5                           class_name_text `a`
-0:5 - 0:6                           class_name_text `\\`
+0:4 - 0:6                           class_name_text `a\\`
 0:6 - 0:6                         issue: syntax_issue
 0:6 - 0:6                           incomplete_syntax
 0:6 - 0:6                             missing_closing_delimiter
@@ -3298,7 +3299,8 @@ Character class escape at EOF "z\\c"
 0:4 - 0:5                           class_name_text `z`
 0:5 - 0:7                           issue: syntax_issue
 0:5 - 0:7                             incomplete_syntax
-0:5 - 0:7                               missing_escape_character `\\c`
+0:5 - 0:7                               missing_escape_character
+0:5 - 0:7                                 character_escape `\\c`
 0:7 - 0:7                         issue: syntax_issue
 0:7 - 0:7                           incomplete_syntax
 0:7 - 0:7                             missing_closing_delimiter
@@ -3553,8 +3555,7 @@ Character class escape at EOF "alpha:\\x5"
 0:2  - 0:3                          class_open `[`
 0:3  - 0:4                          compound_marker `:`
 0:4  - 0:13                         name: class_name
-0:4  - 0:9                            class_name_text `alpha`
-0:9  - 0:10                           class_name_text `:`
+0:4  - 0:10                           class_name_text `alpha:`
 0:10 - 0:13                           character_escape
 0:10 - 0:12                             escape_introducer `\\x`
 0:12 - 0:13                             argument: escape_argument `5`
@@ -3868,8 +3869,7 @@ s/[[.\\.]]/x/
 0:3  - 0:4                      collating_open `[`
 0:4  - 0:5                      compound_marker `.`
 0:5  - 0:7                      element: collating_element
-0:5  - 0:6                        collating_text `\\`
-0:6  - 0:7                        collating_text `\\`
+0:5  - 0:7                        collating_text `\\\\`
 0:7  - 0:8                      compound_marker `.`
 0:8  - 0:9                      collating_close `]`
 0:9  - 0:10                   closing: bracket_close `]`

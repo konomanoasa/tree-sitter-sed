@@ -10,7 +10,7 @@ import {
   unpackNpmArchive,
 } from "../support/build.js";
 
-test("a Swift package uses both sed grammars and their shared highlights from the npm archive", () => {
+test("a Swift package uses all public grammars and their highlights from the npm archive", () => {
   using scratch = mkdtempDisposableSync(join(tmpdir(), "swift-dist-"));
   const directory = scratch.path;
   const source = unpackNpmArchive(directory);
@@ -22,6 +22,12 @@ test("a Swift package uses both sed grammars and their shared highlights from th
   if (referencePlatform) {
     assert.equal(manifest.name, "TreeSitterSed");
     assert.equal(manifest.cLanguageStandard, "c17");
+    const libraries = manifest.targets.filter(({ type }) => type === "regular");
+    assert.equal(libraries.length, 1);
+    assert.equal(libraries[0].name, manifest.name);
+    assert.deepEqual(libraries[0].resources, [
+      { path: "bindings/swift/queries", rule: { copy: {} } },
+    ]);
   }
   const runtime = manifest.dependencies
     .flatMap(({ sourceControl }) => sourceControl)

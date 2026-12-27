@@ -20,7 +20,7 @@
       "title": "GNU sed (ERE)",
       "scope": "source.sed.ere",
       "path": "sed_ere",
-      "highlights": "queries/highlights.scm",
+      "highlights": "sed_ere/queries/highlights.scm",
       "external-files": [
         "common/grammar.js",
         "common/scanner.h",

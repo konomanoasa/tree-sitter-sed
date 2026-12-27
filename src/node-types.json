@@ -453,6 +453,11 @@
     }
   },
   {
+    "type": "class_name_text",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "collating_element",
     "named": true,
     "fields": {
@@ -537,6 +542,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "collating_text",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "command",
@@ -1693,24 +1703,13 @@
   {
     "type": "missing_escape_character",
     "named": true,
-    "fields": {
-      "argument": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "escape_argument",
-            "named": true
-          }
-        ]
-      }
-    },
+    "fields": {},
     "children": {
       "multiple": false,
       "required": false,
       "types": [
         {
-          "type": "escape_introducer",
+          "type": "character_escape",
           "named": true
         }
       ]
@@ -1866,7 +1865,7 @@
       },
       "opening": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "delimiter",
@@ -1881,6 +1880,10 @@
       "types": [
         {
           "type": "address_modifier",
+          "named": true
+        },
+        {
+          "type": "delimiter",
           "named": true
         },
         {
@@ -2806,10 +2809,6 @@
     "named": true
   },
   {
-    "type": "class_name_text",
-    "named": true
-  },
-  {
     "type": "class_open",
     "named": true
   },
@@ -2819,10 +2818,6 @@
   },
   {
     "type": "collating_open",
-    "named": true
-  },
-  {
-    "type": "collating_text",
     "named": true
   },
   {

@@ -35,16 +35,18 @@ export const grammars = configuration.grammars.map((grammar) => {
     "external-files": externalFiles,
   } = grammar;
   if (
-    ![name, path, scope].every(
+    ![name, path, scope, highlights].every(
       (value) => typeof value === "string" && value.length > 0,
     )
   )
-    throw new Error("Each grammar requires a name, path and scope.");
+    throw new Error(
+      "Each grammar requires a name, path, scope and highlights file.",
+    );
   return {
     name,
     path,
     scope,
-    highlights: [].concat(highlights ?? []),
+    highlights,
     externalFiles: externalFiles ?? [],
   };
 });
@@ -211,10 +213,14 @@ export function generateParsers(outputRoot = root) {
       "The sed grammars must have identical external tokens to share common/tokens.h.",
     );
   const header = tokenHeader(externals);
-  for (const { path } of grammars) {
+  for (const { name, path, highlights } of grammars) {
     cpSync(join(runner.directory, path, "src"), join(outputRoot, path, "src"), {
       recursive: true,
     });
+    cpSync(
+      join(root, highlights),
+      join(outputRoot, "bindings/swift/queries", name, "highlights.scm"),
+    );
   }
   mkdirSync(join(outputRoot, "common"), { recursive: true });
   writeFileSync(join(outputRoot, "common", "tokens.h"), header);
@@ -267,7 +273,7 @@ function testCorpus(runner, args) {
           join(path, "grammar.js"),
           join(path, "src"),
           ...externalFiles,
-          ...highlights,
+          highlights,
         ]),
         "test/corpus",
         "tree-sitter.json",
@@ -304,40 +310,23 @@ function fuzzParsers(runner, args) {
 }
 
 function checkQueries() {
-  const configuration = JSON.parse(
-    readFileSync(join(root, ".tsqueryrc.json"), "utf8"),
+  const result = spawnSync(
+    "ts_query_ls",
+    [
+      "check",
+      "--format",
+      "--config",
+      readFileSync(join(root, ".tsqueryrc.json"), "utf8"),
+      ...grammars.map(({ highlights }) => highlights),
+    ],
+    {
+      cwd: root,
+      timeout: queryTimeoutMs,
+      killSignal: "SIGKILL",
+      stdio: "inherit",
+    },
   );
-  for (const grammar of grammars) {
-    const parserAliases = { ...configuration.parser_aliases };
-    for (const { name } of grammars) {
-      if (name === grammar.name) delete parserAliases[name];
-      else parserAliases[name] = grammar.name;
-    }
-    const directories = [...new Set(grammar.highlights.map(dirname))];
-    const settings = { ...configuration, parser_aliases: parserAliases };
-    const result = spawnSync(
-      "ts_query_ls",
-      [
-        "check",
-        "--format",
-        "--config",
-        JSON.stringify(settings),
-        ...directories,
-      ],
-      {
-        cwd: root,
-        encoding: "utf8",
-        timeout: queryTimeoutMs,
-        killSignal: "SIGKILL",
-      },
-    );
-    process.stdout.write(result.stdout ?? "");
-    process.stderr.write(result.stderr ?? "");
-    const status = resultStatus(result, "ts_query_ls");
-    if (status !== 0) return status;
-    console.log(`${grammar.name}: reference queries passed`);
-  }
-  return 0;
+  return resultStatus(result, "ts_query_ls");
 }
 
 function main(args) {

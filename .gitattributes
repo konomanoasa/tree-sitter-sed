@@ -4,6 +4,7 @@
 **/src/node-types.json linguist-generated=true
 **/src/parser.c linguist-generated=true
 **/src/tree_sitter/*.h linguist-generated=true
+bindings/swift/queries/*/*.scm linguist-generated=true
 common/tokens.h linguist-generated=true
 
 test/corpus/**/*.txt -text whitespace=-blank-at-eol,-space-before-tab

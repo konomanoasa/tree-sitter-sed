@@ -177,6 +177,16 @@ for (const scope of ["source.sed", "source.sed.ere"]) {
       "s/a/b/\n".repeat(reuseCommandCount),
       { byte: 0, deleteBytes: 0, insert: " " },
     ],
+    [
+      "insert a line before addressed commands",
+      "1d\n1,2p\n$!N\n0,/a/p\n".repeat(reuseCommandCount),
+      { byte: 0, deleteBytes: 0, insert: "p\n" },
+    ],
+    [
+      "insert a line before addressed commands in a block",
+      `{\n${"1d\n1,2p\n$!N\n0,/a/p\n".repeat(reuseCommandCount)}}\n`,
+      { byte: 2, deleteBytes: 0, insert: "p\n" },
+    ],
   ]) {
     test(`${scope}: script start edits reuse the following commands: ${description}`, () => {
       const count = relexedTokens(scope, source, [edit]);

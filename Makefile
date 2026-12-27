@@ -74,7 +74,7 @@ install: all
 	install -m644 $(STATIC) "$(DESTDIR)$(LIBDIR)/lib$(NAME).a"
 	install -d "$(DESTDIR)$(QUERYDIR)/sed" "$(DESTDIR)$(QUERYDIR)/sed_ere"
 	install -m644 queries/highlights.scm "$(DESTDIR)$(QUERYDIR)/sed/highlights.scm"
-	install -m644 queries/highlights.scm "$(DESTDIR)$(QUERYDIR)/sed_ere/highlights.scm"
+	install -m644 sed_ere/queries/highlights.scm "$(DESTDIR)$(QUERYDIR)/sed_ere/highlights.scm"
 ifdef SONAME
 	install -m755 $(BUILD)/$(SHARED) "$(DESTDIR)$(LIBDIR)/$(VERSIONED)"
 	ln -sf $(VERSIONED) "$(DESTDIR)$(LIBDIR)/$(SONAME)"

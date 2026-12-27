@@ -1086,17 +1086,56 @@ NUL delimiter
 :language(sed_ere)
 :cst
 ==================
-s 
+s a\  \ & g
 ---
 
-0:0 - 0:2   script
-0:0 - 0:2     command_list
-0:0 - 0:2       command
-0:0 - 0:2         substitute_command
+0:0  - 0:11   script
+0:0  - 0:11     command_list
+0:0  - 0:11       command
+0:0  - 0:11         substitute_command
+0:0  - 0:1            name: command_name `s`
+0:1  - 0:2            opening: delimiter `\0`
+0:2  - 0:5            regular_expression
+0:2  - 0:5              body: alternation
+0:2  - 0:5                regex_branch
+0:2  - 0:3                  regex_character
+0:2  - 0:3                    literal `a`
+0:3  - 0:5                  regex_character
+0:3  - 0:5                    escape `\\\0`
+0:5  - 0:6            separator: delimiter `\0`
+0:6  - 0:9            replacement
+0:6  - 0:8              escape `\\\0`
+0:8  - 0:9              matched_text_reference `&`
+0:9  - 0:10           closing: delimiter `\0`
+0:10 - 0:11           substitution_flags
+0:10 - 0:11             flag `g`
+
+==================
+EOF after a NUL delimiter
+:language(sed)
+:language(sed_ere)
+:cst
+==================
+s a
+---
+
+0:0 - 0:3   script
+0:0 - 0:3     command_list
+0:0 - 0:3       command
+0:0 - 0:3         substitute_command
 0:0 - 0:1           name: command_name `s`
-0:1 - 0:2           issue: syntax_issue
-0:1 - 0:2             invalid_syntax
-0:1 - 0:2               invalid_delimiter `\0`
+0:1 - 0:2           opening: delimiter `\0`
+0:2 - 0:3           regular_expression
+0:2 - 0:3             body: alternation
+0:2 - 0:3               regex_branch
+0:2 - 0:3                 regex_character
+0:2 - 0:3                   literal `a`
+0:3 - 0:3           issue: syntax_issue
+0:3 - 0:3             incomplete_syntax
+0:3 - 0:3               unterminated_regex
+0:3 - 0:3           issue: syntax_issue
+0:3 - 0:3             incomplete_syntax
+0:3 - 0:3               unterminated_operand
 
 ==================
 Control delimiter escape consumes the apparent separator

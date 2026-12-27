@@ -15,4 +15,5 @@ pub const LANGUAGE_SED_ERE: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_sed_ere) };
 pub const NODE_TYPES_SED_ERE: &str =
   include_str!("../../sed_ere/src/node-types.json");
-pub const HIGHLIGHTS_QUERY_SED_ERE: &str = HIGHLIGHTS_QUERY_SED;
+pub const HIGHLIGHTS_QUERY_SED_ERE: &str =
+  include_str!("../../sed_ere/queries/highlights.scm");
