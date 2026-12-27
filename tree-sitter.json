@@ -9,6 +9,7 @@
       "file-types": ["sed"],
       "highlights": "queries/highlights.scm",
       "external-files": [
+        "common/grammar.js",
         "common/scanner.h",
         "common/tokens.h",
         "common/tokens.json"
@@ -21,6 +22,7 @@
       "path": "sed_ere",
       "highlights": "queries/highlights.scm",
       "external-files": [
+        "common/grammar.js",
         "common/scanner.h",
         "common/tokens.h",
         "common/tokens.json"
