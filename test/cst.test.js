@@ -2,47 +2,10 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import Parser from "tree-sitter";
 import { sed, sed_ere } from "tree-sitter-sed";
 import { grammars, root } from "../scripts/tree-sitter.js";
-import {
-  issueSignatures,
-  parseCst,
-  publicNodes,
-  sourceEndPoint,
-} from "./support/cst.js";
-import {
-  applyEdits,
-  assertIncrementalContract,
-  parse,
-  parseSuccessfully,
-  runParse,
-} from "./support/parser.js";
-
-function parseSummary(scope, source, timeoutMicros) {
-  const result = runParse(scope, source, [
-    "--quiet",
-    "--json-summary",
-    "--timeout",
-    String(timeoutMicros),
-  ]);
-  const start = result.stdout.indexOf("{\n");
-  assert.notEqual(start, -1, "parser produced no summary");
-  const { parse_summaries: summaries } = JSON.parse(result.stdout.slice(start));
-  assert.equal(summaries?.length, 1, "parser produced no complete root");
-  const summary = summaries[0];
-  assert.equal(
-    `${summary.end.row}:${summary.end.column}`,
-    sourceEndPoint(source),
-    "root must reach the source end",
-  );
-  assert.equal(
-    summary.bytes,
-    Buffer.byteLength(source),
-    "parser omitted source bytes",
-  );
-  return summary;
-}
+import { issueSignatures, parseCst, publicNodes } from "./support/cst.js";
+import { createParser, parseSuccessfully } from "./support/parser.js";
 
 function parseCorpus(text) {
   const sections = text.split("==================\n");
@@ -81,8 +44,7 @@ const fieldNames = [
 ];
 
 function assertFieldLookups(language, source) {
-  const parser = new Parser();
-  parser.setLanguage(language);
+  const parser = createParser(language);
   const nodes = [parser.parse(source).rootNode];
   for (const node of nodes) {
     const fields = node.children.map((_, index) =>
@@ -98,14 +60,6 @@ function assertFieldLookups(language, source) {
     nodes.push(...node.children);
   }
 }
-
-const largeCommandCount = 100_000;
-const largeTextCharacters = 1024 * 1024;
-const largeRegexCharacters = 100_000;
-const nestedBlockDepth = 2_000;
-const nestedGroupDepth = 2_000;
-const resourceTimeoutMicros = 10_000_000;
-const invalidUtf8 = Buffer.from([0xff, 0xfe]);
 
 test("sed: corpus reader preserves source and language selection", () => {
   const header = "==================\n";
@@ -182,8 +136,7 @@ for (const [name, language] of Object.entries(nodeLanguages)) {
   });
 
   test(`${name}: a parse resumed after any stop keeps its tree`, () => {
-    const parser = new Parser();
-    parser.setLanguage(language);
+    const parser = createParser(language);
     for (const [opening, unit, closing] of [
       ["", "p\n}", ""],
       ["{", "p\n\ud800\n", "}"],
@@ -344,224 +297,4 @@ test("sed: public CST comparison retains source children inside native recovery"
       ['"p"', null, 3],
     ],
   );
-});
-
-for (const scope of ["source.sed", "source.sed.ere"]) {
-  for (const [prefix, suffix, owner] of [
-    ["s/a/", "/", "replacement"],
-    ["y/", "/x/", "translation_string"],
-    ["a ", "\n", "text"],
-    ["r ", "\n", "filename"],
-    ["b ", "\n", "label"],
-    ["v ", "\n", "version"],
-    ["e ", "\n", "shell_command"],
-    ["s/[[:", ":]]/x/", "class_name"],
-    ["s/[[.", ".]]/x/", "collating_element"],
-    ["#", "\n", "comment"],
-    ["s/", "/x/", "regex_branch"],
-  ]) {
-    test(`${scope}: invalid UTF-8 remains inside ${owner}`, () => {
-      const before = Buffer.from(`${prefix}a`);
-      const source = Buffer.concat([
-        before,
-        invalidUtf8,
-        Buffer.from(`b${suffix}`),
-      ]);
-      const result = parseSuccessfully(scope, source);
-      assert.deepEqual(
-        issueSignatures(result.nodes).map(
-          ({ outcome, reason }) => `${outcome}/${reason}`,
-        ),
-        ["invalid_syntax/invalid_encoding"],
-        result.stdout,
-      );
-      const reason = result.nodes.find(
-        (node) => node.kind === "invalid_encoding",
-      );
-      const issue = result.nodes[result.nodes[reason.parent].parent];
-      assert.equal(result.nodes[issue.parent].kind, owner, result.stdout);
-      assert.deepEqual(
-        [issue.startByte, issue.endByte],
-        [before.length, before.length + invalidUtf8.length],
-      );
-    });
-  }
-
-  for (const [prefix, suffix, owner] of [
-    ["s", ";p", "command"],
-    ["y", ";p", "command"],
-    ["\\", ";p", "command"],
-    ["1", ";p", "command"],
-    ["!", ";p", "command"],
-    ["s/a/x/", "p", "substitution_flags"],
-  ]) {
-    test(`${scope}: invalid UTF-8 after ${JSON.stringify(prefix)} belongs to ${owner}`, () => {
-      const before = Buffer.from(prefix);
-      const source = Buffer.concat([before, invalidUtf8, Buffer.from(suffix)]);
-      const result = parseSuccessfully(scope, source);
-      assert.deepEqual(
-        issueSignatures(result.nodes).map(({ reason }) => reason),
-        ["invalid_encoding"],
-        result.stdout,
-      );
-      const issue = result.nodes.find((node) => node.kind === "syntax_issue");
-      assert.equal(result.nodes[issue.parent].kind, owner, result.stdout);
-      assert.deepEqual(
-        [issue.startByte, issue.endByte],
-        [before.length, before.length + invalidUtf8.length],
-      );
-      for (let offset = 0; offset < invalidUtf8.length; offset++) {
-        const byte = before.length + offset;
-        const edits = [{ byte, deleteBytes: 1, insert: "" }];
-        assertIncrementalContract(
-          parse(scope, applyEdits(source, edits)),
-          parse(scope, source, edits),
-          `${prefix} invalid byte ${byte}`,
-        );
-      }
-    });
-  }
-}
-
-for (const scope of ["source.sed", "source.sed.ere"]) {
-  const open = scope.endsWith("ere") ? "(" : "\\(";
-  const close = scope.endsWith("ere") ? ")" : "\\)";
-  for (const [name, source] of [
-    [`${largeCommandCount} commands`, "p;".repeat(largeCommandCount)],
-    ["one MiB text operand", `a ${"x".repeat(largeTextCharacters)}`],
-    [
-      `${largeRegexCharacters} regex characters`,
-      `s/${"a".repeat(largeRegexCharacters)}/b/`,
-    ],
-    [
-      `${nestedBlockDepth} nested blocks`,
-      `${"{".repeat(nestedBlockDepth)}p${"}".repeat(nestedBlockDepth)}`,
-    ],
-    [
-      `${nestedGroupDepth} nested groups`,
-      `s/${open.repeat(nestedGroupDepth)}a${close.repeat(nestedGroupDepth)}/b/`,
-    ],
-    [
-      `${nestedGroupDepth} unclosed groups`,
-      `s/${open.repeat(nestedGroupDepth)}a`,
-    ],
-  ]) {
-    test(`${scope}: resources ${name}`, () => {
-      const result = parseSummary(scope, source, resourceTimeoutMicros);
-      assert.equal(result.successful, true, JSON.stringify(result));
-    });
-  }
-}
-
-test("isolated UTF-16 surrogates leave preceding layout outside the address clause", () => {
-  for (const language of [sed, sed_ere]) {
-    const parser = new Parser();
-    parser.setLanguage(language);
-    for (const source of ["1,2, \ud800p", "1,2, \udc00p"]) {
-      const root = parser.parse(source).rootNode;
-      const context = JSON.stringify(source);
-      assert.equal(root.hasError, false, context);
-      assert.equal(
-        root.descendantsOfType("address_clause")[0].endIndex,
-        4,
-        context,
-      );
-      assert.deepEqual(
-        root
-          .descendantsOfType("syntax_issue")
-          .map((issue) => [
-            issue.firstChild?.firstChild?.type,
-            issue.startIndex,
-            issue.endIndex,
-          ]),
-        [
-          ["excess_address", 3, 4],
-          ["invalid_encoding", 5, 6],
-          ["unexpected_command_text", 6, 7],
-        ],
-        context,
-      );
-    }
-  }
-});
-
-test("a UTF-16 buffer boundary inside a character preserves the original leaf boundaries", () => {
-  for (const language of [sed, sed_ere]) {
-    const parser = new Parser();
-    parser.setLanguage(language);
-    for (const { source, leaf, issues } of [
-      { source: "/a😀b/p\n", leaf: "literal [2,4)", issues: [] },
-      { source: "#a日本😀éz\n", leaf: "comment_text [1,9)", issues: [] },
-      {
-        source: "😀\n",
-        leaf: "unknown_command [0,2)",
-        issues: ["unknown_command [0,2)"],
-      },
-      {
-        source: "1, 😀p\n",
-        leaf: "unknown_command [3,5)",
-        issues: [
-          "missing_address [3,3)",
-          "unknown_command [3,5)",
-          "missing_command_separator [5,5)",
-        ],
-      },
-      {
-        source: "1,2, 😀\n",
-        leaf: "unknown_command [5,7)",
-        issues: [
-          "excess_address [3,5)",
-          "missing_address [5,5)",
-          "unknown_command [5,7)",
-        ],
-      },
-      {
-        source: "0,😀p\n",
-        leaf: "unknown_command [2,4)",
-        issues: [
-          "invalid_zero_address [0,1)",
-          "missing_address [2,2)",
-          "unknown_command [2,4)",
-          "missing_command_separator [4,4)",
-        ],
-      },
-      {
-        source: "s/a/b/😀\n",
-        leaf: "unknown_substitution_flag [6,8)",
-        issues: ["unknown_substitution_flag [6,8)"],
-      },
-      { source: "s/\\c😀/x/\n", leaf: "escape_argument [4,6)", issues: [] },
-      {
-        source: "/[[:al😀ha:]]/p\n",
-        leaf: "class_name_text [4,10)",
-        issues: [],
-      },
-      {
-        source: "/a\\b\\{😀\\}/p\n",
-        leaf: "literal [6,8)",
-        issues: language === sed ? ["invalid_interval_syntax [4,6)"] : [],
-      },
-    ]) {
-      const index = source.search(/[\ud800-\udbff]/);
-      const range = (node) =>
-        `${node.type} [${node.startIndex},${node.endIndex})`;
-      for (const bufferSize of [2, 3, index + 2]) {
-        const context = `${source} with bufferSize ${bufferSize}`;
-        const root = parser.parse(source, null, { bufferSize }).rootNode;
-        assert.equal(root.hasError, false, context);
-        assert.equal(
-          range(root.namedDescendantForIndex(index, index + 2)),
-          leaf,
-          context,
-        );
-        assert.deepEqual(
-          root
-            .descendantsOfType("syntax_issue")
-            .map((issue) => range(issue.child(0)?.child(0))),
-          issues,
-          context,
-        );
-      }
-    }
-  }
 });

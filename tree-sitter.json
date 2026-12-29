@@ -3,7 +3,7 @@
   "grammars": [
     {
       "name": "sed",
-      "title": "GNU sed",
+      "title": "GNU sed (BRE)",
       "scope": "source.sed",
       "path": ".",
       "file-types": ["sed"],

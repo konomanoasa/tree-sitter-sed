@@ -20,7 +20,6 @@ setup(
                 "src/parser.c",
                 "src/scanner.c",
             ],
-            include_dirs=["src", "sed_ere/src"],
             depends=[
                 "common/scanner.h",
                 "common/tokens.h",

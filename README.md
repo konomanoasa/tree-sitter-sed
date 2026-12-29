@@ -10,6 +10,8 @@
 [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammars for
 GNU sed 4.10.
 
+These grammars were written from scratch.
+
 ## Installation
 
 ```sh

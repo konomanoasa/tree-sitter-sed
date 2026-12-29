@@ -120,7 +120,6 @@ const escapeSpellings = (names, spelling) =>
       ($) => spelling($, $[`_${name}`]),
     ]),
   );
-// The escapes that may have no argument.
 const bareEscapes = [
   "regex_character_escape",
   "bracket_character_escape",
@@ -503,7 +502,7 @@ export default function defineGrammar(name) {
           ),
         ),
       address: addressForms,
-      // Changed ranges omit an address that becomes a range end under one symbol.
+      // A shared symbol hides transitions to range end from changed ranges.
       _range_end_address: addressForms,
       _zero_address: ($) => alias($.zero_line_address, $.line_address),
       zero_line_address: ($) =>

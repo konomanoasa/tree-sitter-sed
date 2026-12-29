@@ -1,8 +1,13 @@
 #ifndef TREE_SITTER_SED_SCANNER_H
 #define TREE_SITTER_SED_SCANNER_H
 
+#if SED_EXTENDED
+#include "../sed_ere/src/tree_sitter/parser.h"
+#else
 #include "../src/tree_sitter/parser.h"
+#endif
 #include "tokens.h"
+
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -137,7 +142,6 @@ static inline void finish_token(TSLexer *lexer) {
   ((LookaheadLexer *)lexer)->finished = true;
 }
 
-// The values that an escape cut by the end of input can still take.
 typedef struct {
   unsigned radix;
   unsigned remaining;
@@ -402,7 +406,7 @@ read_numeric_escape(TSLexer *lexer, Scanner *s, Unit *u, unsigned radix) {
     u->quoted = true;
   }
 }
-// The second backslash of a pair at the end of input can escape the delimiter.
+// At EOF, the second backslash may escape a future delimiter.
 static inline Completion pair_completion(int32_t delimiter) {
   unsigned radix = escape_radix(delimiter);
   if (radix)
@@ -785,7 +789,6 @@ static inline enum Token term_opening(Unit u, int32_t marker) {
       return VARIANT(u, EQUIVALENCE_OPEN);
   }
 }
-// Literal hyphens can become range operators after edits.
 static inline bool scan_hyphen(
   TSLexer *lexer,
   Scanner *s,
@@ -1355,7 +1358,6 @@ scan_argument(TSLexer *lexer, Scanner *s, const bool *valid) {
     s->argument_remaining = s->suffix_length;
     s->suffix_length = 0;
   }
-  // Each leaf starts at a backslash or ends before one.
   bool escaped = lexer->lookahead == '\\';
   uint8_t length = 0;
   do {

@@ -46,9 +46,9 @@ $(BUILD):
 
 $(BUILD)/sed_parser.o: src/parser.c src/tree_sitter/parser.h
 $(BUILD)/sed_ere_parser.o: sed_ere/src/parser.c sed_ere/src/tree_sitter/parser.h
-$(BUILD)/sed_scanner.o: src/scanner.c
-$(BUILD)/sed_ere_scanner.o: sed_ere/src/scanner.c
-$(BUILD)/sed_scanner.o $(BUILD)/sed_ere_scanner.o: common/scanner.h common/tokens.h src/tree_sitter/parser.h
+$(BUILD)/sed_scanner.o: src/scanner.c src/tree_sitter/parser.h
+$(BUILD)/sed_ere_scanner.o: sed_ere/src/scanner.c sed_ere/src/tree_sitter/parser.h
+$(BUILD)/sed_scanner.o $(BUILD)/sed_ere_scanner.o: common/scanner.h common/tokens.h
 
 $(OBJECTS): | $(BUILD)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -I$(dir $<) -c $< -o $@
@@ -60,7 +60,8 @@ $(BUILD)/$(SHARED): $(OBJECTS)
 	$(CC) $(LDFLAGS) $(SHARED_FLAGS) $^ $(LDLIBS) -o $@
 
 $(PC): bindings/c/$(NAME).pc.in | $(BUILD)
-	sed -e 's|@PREFIX@|$(PREFIX)|g' \
+	sed -e 's|@PROJECT_NAME@|$(NAME)|g' \
+	    -e 's|@PREFIX@|$(PREFIX)|g' \
 	    -e 's|@LIBDIR@|$(LIBDIR)|g' \
 	    -e 's|@INCLUDEDIR@|$(INCLUDEDIR)|g' \
 	    -e 's|@DESCRIPTION@|$(DESCRIPTION)|g' \

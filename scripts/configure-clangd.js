@@ -21,24 +21,21 @@ export const variants = grammars.map((grammar) => {
   const includeDirectory = join(root, grammar.path, "src");
   const source = join(includeDirectory, "scanner.c");
   const headers = grammar.externalFiles
-    .filter((file) => file.endsWith(".h") && file !== "common/tokens.h")
+    .filter((file) => file.endsWith(".h") && !file.endsWith("/tokens.h"))
     .map((file) => join(root, file));
+  const dialect = `-DSED_EXTENDED=${grammar.name === "sed_ere" ? 1 : 0}`;
   return {
     name: grammar.name,
     includeDirectory,
     source,
     headers,
-    contractArguments: [`-DSED_EXTENDED=${grammar.name === "sed_ere" ? 1 : 0}`],
+    headerArguments: ["-xc-header", dialect],
+    contractArguments: [dialect],
     reuseAllocator: [source, ...headers].some((file) =>
-      readFileSync(file, "utf8").includes('"tree_sitter/alloc.h"'),
+      readFileSync(file, "utf8").includes("tree_sitter/alloc.h"),
     ),
   };
 });
-
-export const goSources = variants.flatMap(({ name }) => [
-  `bindings/go/${name}_parser.c`,
-  `bindings/go/${name}_scanner.c`,
-]);
 
 export function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
@@ -191,23 +188,24 @@ function pythonBindingCommand(clang) {
   );
   const { include, platinclude } = JSON.parse(stdout);
   const includes = [...new Set([include, platinclude])];
-  return cCommand(clang, "bindings/python/binding.c", [
-    ...variants.flatMap(({ includeDirectory }) => ["-I", includeDirectory]),
-    ...includes.flatMap((path) => ["-I", path]),
-  ]);
+  return cCommand(
+    clang,
+    "bindings/python/binding.c",
+    includes.flatMap((path) => ["-I", path]),
+  );
 }
 
 export function configureClangd(clang) {
-  const [basic] = variants;
-  const sharedIncludes = ["-I", basic.includeDirectory];
-  const flags = [...sharedIncludes, ...basic.contractArguments];
+  const variant = variants.find(({ name }) => name === "sed");
+  if (!variant) throw new Error("Missing representative grammar for clangd.");
   const commands = [
     ...readCommands(configureCBinding()),
     nodeBindingCommand(),
     pythonBindingCommand(clang),
-    ...goSources.map((file) => cCommand(clang, file)),
-    cCommand(clang, "common/scanner.h", ["-xc-header", ...flags]),
-    cCommand(clang, scannerContract, flags),
+    ...variant.headers.map((file) =>
+      cCommand(clang, file, variant.headerArguments),
+    ),
+    cCommand(clang, scannerContract, variant.contractArguments),
   ];
   writeFileSync(
     join(root, "compile_commands.json"),

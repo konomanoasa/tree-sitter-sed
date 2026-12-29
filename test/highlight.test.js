@@ -5,6 +5,7 @@ import { after, before, test } from "node:test";
 import Parser from "tree-sitter";
 import { sed, sed_ere } from "tree-sitter-sed";
 import { createTreeSitter } from "../scripts/tree-sitter.js";
+import { createParser } from "./support/parser.js";
 
 const firstThemeColor = 17;
 
@@ -109,8 +110,7 @@ after(() => runner?.close());
 
 for (const [name, language] of Object.entries({ sed, sed_ere })) {
   test(`${name}: only semicolons are highlighted as command separators`, () => {
-    const parser = new Parser();
-    parser.setLanguage(language);
+    const parser = createParser(language);
     const query = new Parser.Query(language, language.HIGHLIGHTS_QUERY);
     const root = parser.parse("p;d\np\n").rootNode;
     assert.deepEqual(
