@@ -155,7 +155,6 @@ const issueDefinitions = {
     invalid: ($) => choice($._unknown_command, $._scanned_command),
   },
   missing_command_separator: { invalid: ($) => $._missing_separator },
-  // Preserve the literal child.
   unmatched_closing_brace: { invalid: () => alias("}", "}") },
   duplicate_negation: { invalid: () => "!" },
   missing_address: {
@@ -429,7 +428,6 @@ export default function defineGrammar(name) {
         untilIssue($._commands, issue($, "invalid_encoding")),
       _commands: ($) =>
         repeat1(choice($.command, $.command_separator, $.comment)),
-      // Reuse commands across the first issue.
       _last_commands: ($) => $._commands,
       command_separator: ($) => $._separator,
       command: ($) =>

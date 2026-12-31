@@ -165,7 +165,7 @@ static inline void advance(TSLexer *lexer) {
   lexer->advance(lexer, false);
 }
 static inline bool one_of(int32_t c, const char *set) {
-  return c > 0 && c < 128 && strchr(set, c) != NULL;
+  return c > 0 && c < 128 && memchr(set, c, strlen(set)) != NULL;
 }
 static inline bool blank(int32_t c) {
   return c == ' ' || c == '\t';
